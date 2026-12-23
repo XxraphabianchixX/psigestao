@@ -7,7 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>    :root {
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
       --navy: #122643;
       --navy-dark: #0b182c;
       --navy-soft: #eef2f7;
@@ -36,6 +38,7 @@
     .brand-title { font-size: 21px; font-weight: 700; color: var(--navy); line-height: 1.05; }
     .brand-sub { font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--gold); font-weight: 700; display: block; margin-top: 2px; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 16px; border-radius: 11px; border: 1px solid transparent; font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: none; transition: 0.2s; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 9px; }
     .btn-block { width: 100%; }
     .btn-navy { background: var(--navy); color: #fff; }
@@ -49,9 +52,10 @@
     .badge-navy { background: var(--navy-soft); color: var(--navy); }
     .badge-green { background: #dcfce7; color: var(--success); }
     .badge-yellow { background: #fef3c7; color: var(--warning); }
+    .badge-gray { background: #e5e7eb; color: #374151; }
     .topbar { position: sticky; top: 0; z-index: 30; background: rgba(245, 241, 234, 0.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
-    .topbar-inner { max-width: 1140px; margin: 0 auto; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .container { max-width: 1140px; margin: 0 auto; padding: 24px 18px 44px; }
+    .topbar-inner { max-width: 1180px; margin: 0 auto; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 24px 18px 44px; }
     .auth-shell { min-height: calc(100dvh - 80px); display: flex; align-items: center; justify-content: center; padding: 20px 16px; }
     .auth-card { width: 100%; max-width: 460px; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 26px 22px; box-shadow: var(--shadow); }
     .auth-card.admin-theme { border-top: 5px solid var(--navy); }
@@ -60,12 +64,10 @@
     input, select, textarea { width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: 11px; background: #fff; color: var(--text); outline: none; }
     input:focus, select:focus, textarea:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(18, 38, 67, 0.1); }
     textarea { min-height: 86px; resize: vertical; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--cream); padding: 4px; border-radius: 11px; gap: 4px; margin: 16px 0; }
-    .tab-btn { border: none; background: transparent; padding: 9px; border-radius: 8px; font-weight: 600; font-size: 13px; color: var(--muted); cursor: pointer; }
-    .tab-btn.active { background: var(--surface); color: var(--navy); box-shadow: 0 2px 6px rgba(18,38,67,0.08); }
     .alert { padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 14px; }
     .alert-error { background: #fee2e2; color: #991b1b; }
     .alert-success { background: #dcfce7; color: #166534; }
+    .alert-info { background: var(--navy-soft); color: var(--navy); }
     .app-shell { display: flex; min-height: calc(100dvh - 73px); }
     .mobile-bar { display: none; position: fixed; top: 0; left: 0; right: 0; height: 58px; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 14px; align-items: center; justify-content: space-between; z-index: 40; }
     .menu-toggle { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--cream); color: var(--navy); font-size: 20px; cursor: pointer; }
@@ -89,7 +91,19 @@
     table { width: 100%; border-collapse: collapse; min-width: 580px; }
     th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: top; }
     th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--cream); }
-    .actions-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sync-pill { font-size: 11px; font-weight: 700; color: var(--success); background: #dcfce7; padding: 3px 9px; border-radius: 999px; display: inline-flex; align-items: center; gap: 5px; }
+    .sync-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+    .patient-layout { display: grid; grid-template-columns: 310px 1fr; gap: 18px; align-items: start; }
+    .patient-item { width: 100%; text-align: left; border: 1px solid var(--border); background: var(--cream); border-radius: 12px; padding: 12px; margin-bottom: 8px; cursor: pointer; transition: 0.15s; }
+    .patient-item.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .patient-item.active .muted-sub { color: #d6dfeb; }
+    .muted-sub { font-size: 12px; color: var(--muted); }
+    .subtabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .record-box { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #fff; }
+    .record-box.archived { background: #f9fafb; opacity: 0.85; }
+    .rev-item { font-size: 12px; background: var(--cream); border-left: 3px solid var(--gold); padding: 8px 10px; border-radius: 6px; margin-top: 8px; }
+    .actions-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    @media (max-width: 960px) { .patient-layout { grid-template-columns: 1fr; } }
     @media (max-width: 820px) {
       .mobile-bar { display: flex; }
       .sidebar { transform: translateX(-100%); }
@@ -97,9 +111,8 @@
       .main-content { margin-left: 0; padding: 76px 14px 28px; }
       .grid-stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
     }
-    @media (max-width: 420px) {
-      .grid-stats { grid-template-columns: 1fr; }
-    }</style>
+    @media (max-width: 420px) { .grid-stats { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body>
   <div id="authScreen">
@@ -109,7 +122,7 @@
           <div class="logo-mark sm"><span class="serif" style="font-size:19px;font-weight:700;">LS</span></div>
           <div><div class="brand-title">Portal Administrador</div><span class="brand-sub">Exclusivo Larissa Santos</span></div>
         </div>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;align-items:center;">
           <a class="btn btn-outline btn-sm" href="./index.html">Sobre a Larissa</a>
           <a class="btn btn-navy btn-sm" href="./paciente.html">Portal Paciente</a>
         </div>
@@ -121,7 +134,7 @@
         <form onsubmit="handleLogin(event)">
           <div class="form-group"><label>E-mail ADMIN</label><input id="loginEmail" type="email" required /></div>
           <div class="form-group"><label>Senha</label><input id="loginPassword" type="password" required /></div>
-          <button class="btn btn-navy btn-block" type="submit">Entrar no ADMIN</button>
+          <button class="btn btn-navy btn-block" id="btnLogin" type="submit">Entrar no ADMIN</button>
         </form>
         <p style="margin-top:12px;font-size:12px;color:var(--muted);">Demo: <code>admin@larissasantos.psi.br</code> / <code>admin123</code></p>
       </div>
@@ -136,8 +149,10 @@
     <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
     <aside id="sidebar" class="sidebar">
       <div class="brand-lockup"><div class="logo-mark sm"><span class="serif" style="font-size:18px;font-weight:700;">LS</span></div><div><div class="brand-title" style="font-size:18px;">Larissa Santos</div><span class="brand-sub">Portal ADMIN</span></div></div>
+      <div style="margin-top:12px;"><span class="sync-pill">Auditoria Ativa</span></div>
       <nav id="navMenu" class="nav-list"></nav>
       <div class="user-box">
+        <button class="btn btn-outline btn-sm btn-block" style="margin-bottom:6px;" onclick="renderView()">Atualizar Dados ↻</button>
         <a class="btn btn-outline btn-sm btn-block" style="margin-bottom:6px;" href="./index.html">Página Institucional</a>
         <button class="btn btn-danger btn-sm btn-block" onclick="logout()">Sair</button>
       </div>
@@ -146,94 +161,427 @@
   </div>
 
   <script>
-    const DB_KEY = 'psigestao_larissa_db_v1';
-    function defaultDB() {
-      return {
-        brand: { photoDataUrl: '', crp: '', who: '', history: '', choice: '', vision: '' },
-        users: [
-          { id: 'u-admin-larissa', role: 'admin', name: 'Larissa Santos', email: 'admin@larissasantos.psi.br', phone: '', password: 'admin123', crp: '', bio: '' },
-          { id: 'u-pac-demo', role: 'patient', name: 'Paciente Exemplo', email: 'paciente@larissasantos.psi.br', phone: '', password: '123456', birthDate: '', notes: '' }
-        ],
-        sessions: [
-          { id: 's-1', patientId: 'u-pac-demo', date: new Date().toISOString().slice(0, 10), time: '14:00', type: 'Online', status: 'Agendada', confirmed: false, price: 180, paid: false }
-        ],
-        records: [
-          { id: 'r-1', patientId: 'u-pac-demo', date: new Date().toISOString().slice(0, 10), summary: 'Registro inicial de acolhimento (visível apenas no ADMIN).' }
-        ],
-        tasks: [
-          { id: 't-1', patientId: 'u-pac-demo', title: 'Registro semanal', description: 'Anotar momentos significativos da semana.', done: false }
-        ]
-      };
-    }
-    function loadDB() {
-      try {
-        const raw = localStorage.getItem(DB_KEY);
-        if (!raw) { const db = defaultDB(); localStorage.setItem(DB_KEY, JSON.stringify(db)); return db; }
-        return JSON.parse(raw);
-      } catch { return defaultDB(); }
-    }
-    function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+    const SUPABASE_URL = 'https://onnbuxlxffswhxuvsurk.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_4rEX1dDk9hEQqnzdIaGWFg_jIDSWFCP';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      global: { headers: { 'x-psigestao-role': 'admin' } }
+    });
+
     function uid(p) { return p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
     function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
     function formatBRL(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
     function formatDate(d) { if (!d) return '-'; const [y,m,day] = d.split('-'); return `${day}/${m}/${y}`; }
+    function formatDT(iso) { if (!iso) return '-'; const dt = new Date(iso); return dt.toLocaleString('pt-BR'); }
     function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('open'); }
     function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('open'); }
-    const SESSION_KEY = 'psigestao_admin_session_v1';
-    let currentView = 'dashboard';
+    const SESSION_KEY = 'psigestao_admin_session_v3';
+    let currentView = 'patients';
+    let selectedPatientId = null;
+    let patientTab = 'overview';
+    let searchQuery = '';
+    let editingRecordId = null;
 
-    function getAdmin() {
-      const id = sessionStorage.getItem(SESSION_KEY);
-      if (!id) return null;
-      return loadDB().users.find(x => x.id === id && x.role === 'admin') || null;
-    }
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
+      const btn = document.getElementById('btnLogin');
+      const el = document.getElementById('authAlert');
+      btn.disabled = true; btn.textContent = 'Entrando...';
+      el.className = 'alert hidden';
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
       const pass = document.getElementById('loginPassword').value;
-      const u = loadDB().users.find(x => x.role === 'admin' && x.email.toLowerCase() === email && x.password === pass);
-      if (!u) { const el = document.getElementById('authAlert'); el.className='alert alert-error'; el.textContent='Credenciais inválidas.'; return; }
-      sessionStorage.setItem(SESSION_KEY, u.id); initApp();
+      const { data, error } = await sb.from('psigestao_users').select('*').eq('role', 'admin').ilike('email', email).eq('password', pass).maybeSingle();
+      btn.disabled = false; btn.textContent = 'Entrar no ADMIN';
+      if (error) { el.className='alert alert-error'; el.textContent='Erro: ' + error.message; return; }
+      if (!data) { el.className='alert alert-error'; el.textContent='Credenciais inválidas.'; return; }
+      localStorage.setItem(SESSION_KEY, data.id);
+      initApp();
     }
-    function logout() { sessionStorage.removeItem(SESSION_KEY); closeSidebar(); initApp(); }
+    function logout() { localStorage.removeItem(SESSION_KEY); closeSidebar(); initApp(); }
     function nav(v) { currentView = v; closeSidebar(); renderNav(); renderView(); }
     function renderNav() {
-      const items = [['dashboard','Visão Geral'],['patients','Pacientes'],['agenda','Agenda'],['records','Prontuários'],['tasks','Atividades'],['finance','Financeiro'],['bio','Sobre mim (Bio)']];
+      const items = [['patients','Pacientes (Central)'],['agenda','Sessões & Meet'],['finance','Financeiro Geral'],['bio','Sobre mim (Bio)']];
       document.getElementById('navMenu').innerHTML = items.map(([id,l]) => `<button class="nav-btn ${currentView===id?'active':''}" onclick="nav('${id}')">${l}</button>`).join('');
     }
-    function togglePaid(id) { const db = loadDB(); const s = db.sessions.find(x=>x.id===id); if(s){s.paid=!s.paid; saveDB(db); renderView();} }
-    function deletePatient(id) { const db = loadDB(); db.users = db.users.filter(x=>x.id!==id); saveDB(db); renderView(); }
-    function addSession(e) { e.preventDefault(); const db = loadDB(); db.sessions.push({id:uid('s'),patientId:sPatient.value,date:sDate.value,time:sTime.value,type:sType.value,status:'Agendada',confirmed:false,price:Number(sPrice.value||0),paid:false}); saveDB(db); renderView(); }
-    function addRecord(e) { e.preventDefault(); const db = loadDB(); db.records.unshift({id:uid('r'),patientId:rPatient.value,date:rDate.value,summary:rSummary.value.trim()}); saveDB(db); renderView(); }
-    function addTask(e) { e.preventDefault(); const db = loadDB(); db.tasks.push({id:uid('t'),patientId:tPatient.value,title:tTitle.value.trim(),description:tDesc.value.trim(),done:false}); saveDB(db); renderView(); }
-    function handlePhoto(e) { const f = e.target.files[0]; if(!f)return; const r = new FileReader(); r.onload = () => { const db = loadDB(); db.brand.photoDataUrl = r.result; saveDB(db); alert('Foto salva!'); }; r.readAsDataURL(f); }
-    function saveBio(e) { e.preventDefault(); const db = loadDB(); db.brand = {...db.brand, who:bWho.value.trim(), history:bHistory.value.trim(), choice:bChoice.value.trim(), vision:bVision.value.trim()}; saveDB(db); const m = document.getElementById('bioMsg'); m.className='alert alert-success'; m.textContent='Biografia salva!'; }
 
-    function renderView() {
-      const db = loadDB(); const el = document.getElementById('viewContainer');
-      const patients = db.users.filter(u => u.role === 'patient');
-      const paid = db.sessions.filter(s=>s.paid).reduce((a,b)=>a+Number(b.price||0),0);
-      const pending = db.sessions.filter(s=>!s.paid).reduce((a,b)=>a+Number(b.price||0),0);
-      if (currentView === 'dashboard' || currentView === 'finance') {
-        el.innerHTML = `<h2 style="font-size:32px;color:var(--navy);margin-bottom:14px;">${currentView==='dashboard'?'Painel ADMIN':'Financeiro'}</h2>
-          <div class="grid-stats"><div class="stat-card"><div class="stat-label">Pacientes</div><div class="stat-value">${patients.length}</div></div><div class="stat-card"><div class="stat-label">Recebido</div><div class="stat-value">${formatBRL(paid)}</div></div><div class="stat-card"><div class="stat-label">A Receber</div><div class="stat-value">${formatBRL(pending)}</div></div></div>
-          <div class="card"><h3>Lançamentos</h3><div class="table-wrap"><table><thead><tr><th>Data</th><th>Paciente</th><th>Presença</th><th>Valor</th><th>Pagamento</th><th>Ação</th></tr></thead><tbody>${db.sessions.map(s=>{const p=db.users.find(u=>u.id===s.patientId);return `<tr><td>${formatDate(s.date)} ${esc(s.time)}</td><td>${esc(p?p.name:'-')}</td><td>${s.confirmed?'Confirmada':'Pendente'}</td><td>${formatBRL(s.price)}</td><td>${s.paid?'Pago':'Pendente'}</td><td><button class="btn btn-success btn-sm" onclick="togglePaid('${s.id}')">${s.paid?'Estornar':'Marcar Pago'}</button></td></tr>`;}).join('')}</tbody></table></div></div>`;
-      } else if (currentView === 'patients') {
-        el.innerHTML = `<h2 style="font-size:32px;color:var(--navy);margin-bottom:14px;">Pacientes</h2><div class="card"><div class="table-wrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Ação</th></tr></thead><tbody>${patients.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.email)}</td><td>${esc(p.phone||'-')}</td><td><button class="btn btn-danger btn-sm" onclick="deletePatient('${p.id}')">Excluir</button></td></tr>`).join('')}</tbody></table></div></div>`;
-      } else if (currentView === 'agenda') {
-        el.innerHTML = `<h2 style="font-size:32px;color:var(--navy);margin-bottom:14px;">Agenda</h2><div class="card"><form onsubmit="addSession(event)"><div class="form-grid"><div class="form-group"><label>Paciente</label><select id="sPatient">${patients.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div><div class="form-group"><label>Data</label><input id="sDate" type="date" required /></div><div class="form-group"><label>Hora</label><input id="sTime" type="time" required /></div><div class="form-group"><label>Modalidade</label><select id="sType"><option>Online</option><option>Presencial</option></select></div><div class="form-group"><label>Valor</label><input id="sPrice" type="number" value="180" required /></div></div><button class="btn btn-navy btn-sm" type="submit">Agendar</button></form></div>`;
-      } else if (currentView === 'records') {
-        el.innerHTML = `<h2 style="font-size:32px;color:var(--navy);margin-bottom:14px;">Prontuários</h2><div class="card"><form onsubmit="addRecord(event)"><div class="form-grid"><div class="form-group"><label>Paciente</label><select id="rPatient">${patients.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div><div class="form-group"><label>Data</label><input id="rDate" type="date" value="${new Date().toISOString().slice(0,10)}" required /></div></div><div class="form-group"><label>Evolução</label><textarea id="rSummary" required></textarea></div><button class="btn btn-navy btn-sm" type="submit">Salvar</button></form></div><div class="card">${db.records.map(r=>`<div style="padding:10px 0;border-bottom:1px solid var(--border);"><strong>${formatDate(r.date)}</strong><p>${esc(r.summary)}</p></div>`).join('')}</div>`;
-      } else if (currentView === 'tasks') {
-        el.innerHTML = `<h2 style="font-size:32px;color:var(--navy);margin-bottom:14px;">Atividades</h2><div class="card"><form onsubmit="addTask(event)"><div class="form-grid"><div class="form-group"><label>Paciente</label><select id="tPatient">${patients.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div><div class="form-group"><label>Título</label><input id="tTitle" required /></div></div><div class="form-group"><label>Descrição</label><textarea id="tDesc"></textarea></div><button class="btn btn-navy btn-sm" type="submit">Enviar</button></form></div>`;
-      } else {
-        const b = db.brand || {};
-        el.innerHTML = `<h2 style="font-size:32px;color:var(--navy);margin-bottom:14px;">Sobre mim (Bio)</h2><div class="card"><div id="bioMsg" class="alert hidden"></div><form onsubmit="saveBio(event)"><div class="form-group"><label>Foto da Larissa</label><input type="file" accept="image/*" onchange="handlePhoto(event)" /></div><div class="form-group"><label>Quem é Larissa Santos / CRP</label><textarea id="bWho">${esc(b.who||'')}</textarea></div><div class="form-group"><label>História e trajetória</label><textarea id="bHistory">${esc(b.history||'')}</textarea></div><div class="form-group"><label>Interesse e escolha</label><textarea id="bChoice">${esc(b.choice||'')}</textarea></div><div class="form-group"><label>Motivação e visão</label><textarea id="bVision">${esc(b.vision||'')}</textarea></div><button class="btn btn-navy btn-sm" type="submit">Salvar</button></form></div>`;
+    async function createPatient(e) {
+      e.preventDefault();
+      const newP = {
+        id: uid('u'),
+        role: 'patient',
+        name: document.getElementById('npName').value.trim(),
+        email: document.getElementById('npEmail').value.trim().toLowerCase(),
+        phone: document.getElementById('npPhone').value.trim(),
+        password: document.getElementById('npPassword').value,
+        birth_date: document.getElementById('npBirth').value || '',
+        notes: document.getElementById('npNotes').value.trim() || '',
+        active: true
+      };
+      const { error } = await sb.from('psigestao_users').insert(newP);
+      if (error) return alert('Erro ao cadastrar: ' + error.message);
+      selectedPatientId = newP.id;
+      patientTab = 'overview';
+      alert(`Paciente cadastrado! Credenciais para envio:\nE-mail: ${newP.email}\nSenha: ${newP.password}`);
+      renderView();
+    }
+
+    async function updatePatient(e) {
+      e.preventDefault();
+      if (!selectedPatientId) return;
+      const payload = {
+        name: document.getElementById('epName').value.trim(),
+        email: document.getElementById('epEmail').value.trim().toLowerCase(),
+        phone: document.getElementById('epPhone').value.trim(),
+        password: document.getElementById('epPassword').value,
+        birth_date: document.getElementById('epBirth').value || '',
+        notes: document.getElementById('epNotes').value.trim() || '',
+        active: document.getElementById('epActive').value === 'true'
+      };
+      const { error } = await sb.from('psigestao_users').update(payload).eq('id', selectedPatientId);
+      if (error) return alert('Erro ao atualizar: ' + error.message);
+      alert('Dados cadastrais atualizados.');
+      renderView();
+    }
+
+    async function logRevision(recordId, patientId, action, prevSum, newSum, reason) {
+      await sb.from('psigestao_record_revisions').insert({
+        id: uid('rev'),
+        record_id: recordId,
+        patient_id: patientId,
+        action,
+        previous_summary: prevSum || '',
+        new_summary: newSum || '',
+        reason: reason || '',
+        changed_by: 'Larissa Santos'
+      });
+    }
+
+    async function createRecord(e) {
+      e.preventDefault();
+      if (!selectedPatientId) return;
+      const recId = uid('r');
+      const date = document.getElementById('nrDate').value;
+      const summary = document.getElementById('nrSummary').value.trim();
+      const { error } = await sb.from('psigestao_records').insert({
+        id: recId, patient_id: selectedPatientId, date, summary, archived: false
+      });
+      if (error) return alert('Erro ao criar prontuário: ' + error.message);
+      await logRevision(recId, selectedPatientId, 'create', '', summary, 'Registro inicial de atendimento');
+      renderView();
+    }
+
+    async function saveRecordRectification(recordId, oldSummary) {
+      const newSummary = document.getElementById('editRecText_' + recordId).value.trim();
+      const reason = document.getElementById('editRecReason_' + recordId).value.trim();
+      if (!reason) return alert('Informe o motivo da retificação para preservar a rastreabilidade.');
+      const { error } = await sb.from('psigestao_records').update({
+        summary: newSummary,
+        updated_at: new Date().toISOString()
+      }).eq('id', recordId);
+      if (error) return alert('Erro ao retificar: ' + error.message);
+      await logRevision(recordId, selectedPatientId, 'update', oldSummary, newSummary, reason);
+      editingRecordId = null;
+      renderView();
+    }
+
+    async function archiveRecord(recordId, oldSummary) {
+      const reason = prompt('Motivo do arquivamento/inativação do registro (o histórico permanece preservado):');
+      if (!reason) return;
+      const { error } = await sb.from('psigestao_records').update({
+        archived: true,
+        archived_at: new Date().toISOString(),
+        archive_reason: reason.trim()
+      }).eq('id', recordId);
+      if (error) return alert('Erro ao arquivar: ' + error.message);
+      await logRevision(recordId, selectedPatientId, 'archive', oldSummary, oldSummary, reason.trim());
+      renderView();
+    }
+
+    async function restoreRecord(recordId, summary) {
+      const reason = prompt('Motivo da restauração do registro:');
+      if (!reason) return;
+      await sb.from('psigestao_records').update({ archived: false, archive_reason: '' }).eq('id', recordId);
+      await logRevision(recordId, selectedPatientId, 'restore', summary, summary, reason.trim());
+      renderView();
+    }
+
+    function normalizeMeetUrl(raw) {
+      const val = String(raw || '').trim();
+      if (!val) return '';
+      const withScheme = /^https?:\/\//i.test(val) ? val : 'https://' + val;
+      try {
+        const u = new URL(withScheme);
+        if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+        return u.toString();
+      } catch (_) {
+        return '';
       }
     }
-    function initApp() {
-      const u = getAdmin();
-      if (!u) { document.getElementById('authScreen').classList.remove('hidden'); document.getElementById('appScreen').classList.add('hidden'); return; }
+
+    async function addSessionForPatient(e) {
+      e.preventDefault();
+      const pid = currentView === 'agenda' ? document.getElementById('sPatient').value : selectedPatientId;
+      const rawMeet = document.getElementById('sMeet').value;
+      const meetUrl = normalizeMeetUrl(rawMeet);
+      if (rawMeet.trim() && !meetUrl) {
+        return alert('Informe um link válido do Google Meet (ex.: https://meet.google.com/xxx-yyyy-zzz).');
+      }
+      const { error } = await sb.from('psigestao_sessions').insert({
+        id: uid('s'), patient_id: pid,
+        date: document.getElementById('sDate').value,
+        time: document.getElementById('sTime').value,
+        type: document.getElementById('sType').value,
+        meet_url: meetUrl,
+        status: 'Agendada', confirmed: false,
+        price: Number(document.getElementById('sPrice').value || 0), paid: false
+      });
+      if (error) return alert('Erro ao agendar sessão: ' + error.message);
+      alert('Sessão agendada!');
+      renderView();
+    }
+
+    async function editSessionMeet(sessionId, currentUrl) {
+      const next = prompt('Link do Google Meet para esta sessão:', currentUrl || 'https://meet.google.com/');
+      if (next === null) return;
+      const meetUrl = normalizeMeetUrl(next);
+      if (next.trim() && !meetUrl) {
+        return alert('Link inválido. Use um endereço https://meet.google.com/...');
+      }
+      const { error } = await sb.from('psigestao_sessions').update({ meet_url: meetUrl }).eq('id', sessionId);
+      if (error) return alert('Erro ao salvar link do Meet: ' + error.message);
+      renderView();
+    }
+
+    async function togglePaid(id, nextVal) {
+      await sb.from('psigestao_sessions').update({ paid: nextVal }).eq('id', id);
+      renderView();
+    }
+
+    async function addTaskForPatient(e) {
+      e.preventDefault();
+      const { error } = await sb.from('psigestao_tasks').insert({
+        id: uid('t'), patient_id: selectedPatientId,
+        title: document.getElementById('tTitle').value.trim(),
+        description: document.getElementById('tDesc').value.trim(),
+        done: false
+      });
+      if (error) return alert('Erro ao designar atividade: ' + error.message);
+      alert('Atividade designada ao paciente!');
+      renderView();
+    }
+
+    function handlePhoto(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = async () => { await sb.from('psigestao_brand').update({ photo_data_url: r.result }).eq('id', 1); alert('Foto salva!'); };
+      r.readAsDataURL(f);
+    }
+    async function saveBio(e) {
+      e.preventDefault();
+      await sb.from('psigestao_brand').update({
+        who: bWho.value.trim(), history: bHistory.value.trim(), choice: bChoice.value.trim(), vision: bVision.value.trim()
+      }).eq('id', 1);
+      const m = document.getElementById('bioMsg'); m.className='alert alert-success'; m.textContent='Biografia salva!';
+    }
+
+    async function renderView() {
+      const el = document.getElementById('viewContainer');
+      const [uRes, sRes, rRes, revRes, tRes, bRes] = await Promise.all([
+        sb.from('psigestao_users').select('*').eq('role', 'patient').order('name', { ascending: true }),
+        sb.from('psigestao_sessions').select('*').order('date', { ascending: false }),
+        sb.from('psigestao_records').select('*').order('date', { ascending: false }),
+        sb.from('psigestao_record_revisions').select('*').order('changed_at', { ascending: false }),
+        sb.from('psigestao_tasks').select('*'),
+        sb.from('psigestao_brand').select('*').eq('id', 1).maybeSingle()
+      ]);
+      const patients = uRes.data || [];
+      const sessions = sRes.data || [];
+      const records = rRes.data || [];
+      const revisions = revRes.data || [];
+      const tasks = tRes.data || [];
+      const brand = bRes.data || {};
+
+      if (!selectedPatientId && patients.length) selectedPatientId = patients[0].id;
+      const p = patients.find(x => x.id === selectedPatientId) || null;
+
+      if (currentView === 'patients') {
+        const filtered = patients.filter(x => x.name.toLowerCase().includes(searchQuery.toLowerCase()) || x.email.toLowerCase().includes(searchQuery.toLowerCase()));
+        const pSessions = p ? sessions.filter(s => s.patient_id === p.id) : [];
+        const pRecords = p ? records.filter(r => r.patient_id === p.id) : [];
+        const pTasks = p ? tasks.filter(t => t.patient_id === p.id) : [];
+        const pRevs = p ? revisions.filter(rv => rv.patient_id === p.id) : [];
+        const pPaid = pSessions.filter(s=>s.paid).reduce((a,b)=>a+Number(b.price||0),0);
+        const pPending = pSessions.filter(s=>!s.paid).reduce((a,b)=>a+Number(b.price||0),0);
+
+        el.innerHTML = `
+          <h2 style="font-size:32px;color:var(--navy);margin-bottom:14px;">Pacientes — Central Exclusiva ADMIN</h2>
+          <div class="card">
+            <h3>Cadastrar Novo Paciente (Exclusivo ADMIN)</h3>
+            <form onsubmit="createPatient(event)">
+              <div class="form-grid">
+                <div class="form-group"><label>Nome completo</label><input id="npName" required /></div>
+                <div class="form-group"><label>E-mail de acesso</label><input id="npEmail" type="email" required /></div>
+                <div class="form-group"><label>Senha inicial</label><input id="npPassword" type="text" required /></div>
+                <div class="form-group"><label>Telefone</label><input id="npPhone" /></div>
+                <div class="form-group"><label>Nascimento</label><input id="npBirth" type="date" /></div>
+              </div>
+              <div class="form-group"><label>Observações iniciais</label><textarea id="npNotes"></textarea></div>
+              <button class="btn btn-navy btn-sm" type="submit">Cadastrar Paciente</button>
+            </form>
+          </div>
+
+          <div class="patient-layout">
+            <div class="card">
+              <h3>Lista de Pacientes (${patients.length})</h3>
+              <div class="form-group"><input placeholder="Buscar por nome ou e-mail..." value="${esc(searchQuery)}" oninput="searchQuery=this.value;renderView();" /></div>
+              ${filtered.map(item => `
+                <button class="patient-item ${item.id===selectedPatientId?'active':''}" onclick="selectedPatientId='${item.id}';editingRecordId=null;renderView();">
+                  <div style="font-weight:700;">${esc(item.name)}</div>
+                  <div class="muted-sub">${esc(item.email)}</div>
+                </button>
+              `).join('') || '<p class="muted-sub">Nenhum paciente encontrado.</p>'}
+            </div>
+
+            <div>
+              ${!p ? '<div class="card"><p>Cadastre ou selecione um paciente à esquerda.</p></div>' : `
+                <div class="card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+                    <div>
+                      <h3 style="margin-bottom:2px;">${esc(p.name)}</h3>
+                      <div class="muted-sub">${esc(p.email)} • ${esc(p.phone || 'Sem telefone')} • <span class="badge ${p.active!==false?'badge-green':'badge-gray'}">${p.active!==false?'Ativo':'Inativo'}</span></div>
+                    </div>
+                  </div>
+                  <div class="subtabs">
+                    <button class="btn btn-sm ${patientTab==='overview'?'btn-navy':'btn-outline'}" onclick="patientTab='overview';renderView();">Resumo</button>
+                    <button class="btn btn-sm ${patientTab==='records'?'btn-navy':'btn-outline'}" onclick="patientTab='records';renderView();">Prontuário (${pRecords.length})</button>
+                    <button class="btn btn-sm ${patientTab==='sessions'?'btn-navy':'btn-outline'}" onclick="patientTab='sessions';renderView();">Agenda (${pSessions.length})</button>
+                    <button class="btn btn-sm ${patientTab==='tasks'?'btn-navy':'btn-outline'}" onclick="patientTab='tasks';renderView();">Atividades (${pTasks.length})</button>
+                    <button class="btn btn-sm ${patientTab==='finance'?'btn-navy':'btn-outline'}" onclick="patientTab='finance';renderView();">Financeiro</button>
+                    <button class="btn btn-sm ${patientTab==='edit'?'btn-navy':'btn-outline'}" onclick="patientTab='edit';renderView();">Editar Cadastro</button>
+                  </div>
+
+                  ${patientTab === 'overview' ? `
+                    <div class="grid-stats">
+                      <div class="stat-card"><div class="stat-label">Atendimentos</div><div class="stat-value">${pSessions.length}</div></div>
+                      <div class="stat-card"><div class="stat-label">Registros Clínicos</div><div class="stat-value">${pRecords.filter(r=>!r.archived).length}</div></div>
+                      <div class="stat-card"><div class="stat-label">Pago</div><div class="stat-value">${formatBRL(pPaid)}</div></div>
+                      <div class="stat-card"><div class="stat-label">A Receber</div><div class="stat-value">${formatBRL(pPending)}</div></div>
+                    </div>
+                    <p style="font-size:13px;color:var(--muted);"><strong>Credenciais de acesso:</strong> E-mail <code>${esc(p.email)}</code> | Senha <code>${esc(p.password)}</code></p>
+                  ` : ''}
+
+                  ${patientTab === 'records' ? `
+                    <form onsubmit="createRecord(event)" style="margin-bottom:16px;">
+                      <div class="form-grid">
+                        <div class="form-group"><label>Data do atendimento</label><input id="nrDate" type="date" value="${new Date().toISOString().slice(0,10)}" required /></div>
+                      </div>
+                      <div class="form-group"><label>Novo registro / evolução clínica</label><textarea id="nrSummary" required></textarea></div>
+                      <button class="btn btn-navy btn-sm" type="submit">Registrar Atendimento</button>
+                    </form>
+                    ${pRecords.map(r => `
+                      <div class="record-box ${r.archived?'archived':''}">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                          <strong>${formatDate(r.date)}</strong>
+                          <span class="badge ${r.archived?'badge-gray':'badge-green'}">${r.archived?'Arquivado / Inativo':'Ativo'}</span>
+                        </div>
+                        ${editingRecordId === r.id ? `
+                          <div style="margin-top:10px;">
+                            <textarea id="editRecText_${r.id}">${esc(r.summary)}</textarea>
+                            <div class="form-group" style="margin-top:8px;"><label>Motivo da retificação (obrigatório)</label><input id="editRecReason_${r.id}" required /></div>
+                            <div class="actions-row">
+                              <button class="btn btn-navy btn-sm" onclick="saveRecordRectification('${r.id}', ${JSON.stringify(r.summary)})">Salvar Retificação</button>
+                              <button class="btn btn-outline btn-sm" onclick="editingRecordId=null;renderView();">Cancelar</button>
+                            </div>
+                          </div>
+                        ` : `
+                          <p style="margin-top:8px;">${esc(r.summary)}</p>
+                          ${r.archived ? `<p class="muted-sub" style="margin-top:4px;">Motivo do arquivamento: ${esc(r.archive_reason)}</p>` : ''}
+                          <div class="actions-row">
+                            <button class="btn btn-outline btn-sm" onclick="editingRecordId='${r.id}';renderView();">Retificar / Editar</button>
+                            ${!r.archived ? `<button class="btn btn-danger btn-sm" onclick="archiveRecord('${r.id}', ${JSON.stringify(r.summary)})">Arquivar Registro</button>` : `<button class="btn btn-success btn-sm" onclick="restoreRecord('${r.id}', ${JSON.stringify(r.summary)})">Restaurar</button>`}
+                          </div>
+                        `}
+                        ${pRevs.filter(rv=>rv.record_id===r.id).map(rv => `
+                          <div class="rev-item">
+                            <strong>Histórico (${esc(rv.action)}):</strong> ${formatDT(rv.changed_at)} por ${esc(rv.changed_by)}
+                            ${rv.reason ? `<br>Motivo: ${esc(rv.reason)}` : ''}
+                          </div>
+                        `).join('')}
+                      </div>
+                    `).join('') || '<p class="muted-sub">Nenhum registro clínico para este paciente.</p>'}
+                  ` : ''}
+
+                  ${patientTab === 'sessions' ? `
+                    <form onsubmit="addSessionForPatient(event)" style="margin-bottom:14px;">
+                      <div class="form-grid">
+                        <div class="form-group"><label>Data</label><input id="sDate" type="date" required /></div>
+                        <div class="form-group"><label>Hora</label><input id="sTime" type="time" required /></div>
+                        <div class="form-group"><label>Modalidade</label><select id="sType"><option>Online</option><option>Presencial</option></select></div>
+                        <div class="form-group"><label>Valor</label><input id="sPrice" type="number" value="180" required /></div>
+                        <div class="form-group"><label>Link Google Meet (opcional)</label><input id="sMeet" type="url" placeholder="https://meet.google.com/xxx-yyyy-zzz" /></div>
+                      </div>
+                      <button class="btn btn-navy btn-sm" type="submit">Agendar para ${esc(p.name)}</button>
+                    </form>
+                    <div class="table-wrap"><table><thead><tr><th>Data/Hora</th><th>Tipo</th><th>Google Meet</th><th>Presença</th><th>Valor</th></tr></thead><tbody>
+                      ${pSessions.map(s=>`<tr><td>${formatDate(s.date)} ${esc(s.time)}</td><td>${esc(s.type)}</td><td>${s.meet_url ? `<a class="btn btn-outline btn-sm" href="${esc(s.meet_url)}" target="_blank" rel="noopener noreferrer">Abrir Meet</a> ` : '<span class="muted-sub">Sem link</span> '}<button class="btn btn-outline btn-sm" onclick="editSessionMeet('${s.id}', ${JSON.stringify(s.meet_url || '')})">Link</button></td><td>${s.confirmed?'Confirmada':'Pendente'}</td><td>${formatBRL(s.price)}</td></tr>`).join('') || '<tr><td colspan="5">Sem sessões.</td></tr>'}
+                    </tbody></table></div>
+                  ` : ''}
+
+                  ${patientTab === 'tasks' ? `
+                    <form onsubmit="addTaskForPatient(event)" style="margin-bottom:14px;">
+                      <div class="form-grid">
+                        <div class="form-group"><label>Título</label><input id="tTitle" required /></div>
+                      </div>
+                      <div class="form-group"><label>Descrição</label><textarea id="tDesc"></textarea></div>
+                      <button class="btn btn-navy btn-sm" type="submit">Designar Atividade</button>
+                    </form>
+                    ${pTasks.map(t=>`<div style="padding:10px 0;border-bottom:1px solid var(--border);"><strong>${esc(t.title)}</strong> — <span class="badge ${t.done?'badge-green':'badge-yellow'}">${t.done?'Concluída':'Pendente'}</span><p class="muted-sub">${esc(t.description)}</p></div>`).join('') || '<p class="muted-sub">Sem atividades.</p>'}
+                  ` : ''}
+
+                  ${patientTab === 'finance' ? `
+                    <div class="table-wrap"><table><thead><tr><th>Data</th><th>Valor</th><th>Status</th><th>Ação</th></tr></thead><tbody>
+                      ${pSessions.map(s=>`<tr><td>${formatDate(s.date)}</td><td>${formatBRL(s.price)}</td><td>${s.paid?'Pago':'Pendente'}</td><td><button class="btn btn-success btn-sm" onclick="togglePaid('${s.id}', ${!s.paid})">${s.paid?'Estornar':'Marcar Pago'}</button></td></tr>`).join('') || '<tr><td colspan="4">Sem lançamentos.</td></tr>'}
+                    </tbody></table></div>
+                  ` : ''}
+
+                  ${patientTab === 'edit' ? `
+                    <form onsubmit="updatePatient(event)">
+                      <div class="form-grid">
+                        <div class="form-group"><label>Nome</label><input id="epName" value="${esc(p.name)}" required /></div>
+                        <div class="form-group"><label>E-mail</label><input id="epEmail" type="email" value="${esc(p.email)}" required /></div>
+                        <div class="form-group"><label>Senha</label><input id="epPassword" value="${esc(p.password)}" required /></div>
+                        <div class="form-group"><label>Telefone</label><input id="epPhone" value="${esc(p.phone||'')}" /></div>
+                        <div class="form-group"><label>Nascimento</label><input id="epBirth" type="date" value="${esc(p.birth_date||'')}" /></div>
+                        <div class="form-group"><label>Status</label><select id="epActive"><option value="true" ${p.active!==false?'selected':''}>Ativo</option><option value="false" ${p.active===false?'selected':''}>Inativo</option></select></div>
+                      </div>
+                      <div class="form-group"><label>Observações</label><textarea id="epNotes">${esc(p.notes||'')}</textarea></div>
+                      <button class="btn btn-navy btn-sm" type="submit">Salvar Alterações</button>
+                    </form>
+                  ` : ''}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      } else if (currentView === 'agenda') {
+        el.innerHTML = `<h2 style="font-size:32px;color:var(--navy);margin-bottom:14px;">Sessões &amp; Google Meet</h2>
+          <div class="card"><h3>Agendar Nova Sessão</h3><form onsubmit="addSessionForPatient(event)"><div class="form-grid"><div class="form-group"><label>Paciente</label><select id="sPatient">${patients.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div><div class="form-group"><label>Data</label><input id="sDate" type="date" required /></div><div class="form-group"><label>Hora</label><input id="sTime" type="time" required /></div><div class="form-group"><label>Modalidade</label><select id="sType"><option>Online</option><option>Presencial</option></select></div><div class="form-group"><label>Valor</label><input id="sPrice" type="number" value="180" required /></div><div class="form-group"><label>Link Google Meet (opcional)</label><input id="sMeet" type="url" placeholder="https://meet.google.com/xxx-yyyy-zzz" /></div></div><button class="btn btn-navy btn-sm" type="submit">Agendar</button></form></div>
+          <div class="card"><h3>Sessões Cadastradas (por Paciente)</h3><div class="table-wrap"><table><thead><tr><th>Data/Hora</th><th>Paciente</th><th>Modalidade</th><th>Google Meet</th><th>Presença</th></tr></thead><tbody>
+            ${sessions.map(s=>{const px=patients.find(u=>u.id===s.patient_id);return `<tr><td>${formatDate(s.date)} ${esc(s.time)}</td><td>${esc(px?px.name:'-')}</td><td>${esc(s.type)}</td><td>${s.meet_url ? `<a class="btn btn-outline btn-sm" href="${esc(s.meet_url)}" target="_blank" rel="noopener noreferrer">Abrir Meet</a> ` : '<span class="muted-sub">Sem link</span> '}<button class="btn btn-outline btn-sm" onclick="editSessionMeet('${s.id}', ${JSON.stringify(s.meet_url || '')})">Link</button></td><td>${s.confirmed?'Confirmada':'Pendente'}</td></tr>`;}).join('') || '<tr><td colspan="5">Sem sessões.</td></tr>'}
+          </tbody></table></div></div>`;
+      } else if (currentView === 'finance') {
+        const paid = sessions.filter(s=>s.paid).reduce((a,b)=>a+Number(b.price||0),0);
+        const pending = sessions.filter(s=>!s.paid).reduce((a,b)=>a+Number(b.price||0),0);
+        el.innerHTML = `<h2 style="font-size:32px;color:var(--navy);margin-bottom:14px;">Financeiro Geral</h2><div class="grid-stats"><div class="stat-card"><div class="stat-label">Recebido</div><div class="stat-value">${formatBRL(paid)}</div></div><div class="stat-card"><div class="stat-label">A Receber</div><div class="stat-value">${formatBRL(pending)}</div></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Data</th><th>Paciente</th><th>Valor</th><th>Status</th><th>Ação</th></tr></thead><tbody>${sessions.map(s=>{const px=patients.find(u=>u.id===s.patient_id);return `<tr><td>${formatDate(s.date)}</td><td>${esc(px?px.name:'-')}</td><td>${formatBRL(s.price)}</td><td>${s.paid?'Pago':'Pendente'}</td><td><button class="btn btn-success btn-sm" onclick="togglePaid('${s.id}', ${!s.paid})">${s.paid?'Estornar':'Marcar Pago'}</button></td></tr>`;}).join('')}</tbody></table></div></div>`;
+      } else {
+        el.innerHTML = `<h2 style="font-size:32px;color:var(--navy);margin-bottom:14px;">Sobre mim (Bio)</h2><div class="card"><div id="bioMsg" class="alert hidden"></div><form onsubmit="saveBio(event)"><div class="form-group"><label>Foto da Larissa</label><input type="file" accept="image/*" onchange="handlePhoto(event)" /></div><div class="form-group"><label>Quem é Larissa Santos / CRP</label><textarea id="bWho">${esc(brand.who||'')}</textarea></div><div class="form-group"><label>História e trajetória</label><textarea id="bHistory">${esc(brand.history||'')}</textarea></div><div class="form-group"><label>Interesse e escolha</label><textarea id="bChoice">${esc(brand.choice||'')}</textarea></div><div class="form-group"><label>Motivação e visão</label><textarea id="bVision">${esc(brand.vision||'')}</textarea></div><button class="btn btn-navy btn-sm" type="submit">Salvar</button></form></div>`;
+      }
+    }
+
+    async function initApp() {
+      const savedId = localStorage.getItem(SESSION_KEY);
+      if (!savedId) { document.getElementById('authScreen').classList.remove('hidden'); document.getElementById('appScreen').classList.add('hidden'); return; }
+      const { data } = await sb.from('psigestao_users').select('*').eq('id', savedId).eq('role', 'admin').maybeSingle();
+      if (!data) { localStorage.removeItem(SESSION_KEY); document.getElementById('authScreen').classList.remove('hidden'); document.getElementById('appScreen').classList.add('hidden'); return; }
       document.getElementById('authScreen').classList.add('hidden'); document.getElementById('appScreen').classList.remove('hidden');
       renderNav(); renderView();
     }
