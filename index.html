@@ -2,996 +2,1504 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PsiGestão — Atendimento Online</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Larissa Santos — Psicóloga | PsiGestão</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f4f7f5;
+      --navy: #122643;
+      --navy-dark: #0b182c;
+      --navy-soft: #eef2f7;
+      --cream: #f5f1ea;
+      --sand: #e7dfd1;
+      --gold: #8c6b43;
       --surface: #ffffff;
-      --surface-soft: #eef3f0;
-      --primary: #3d574c;
-      --primary-hover: #2f453c;
-      --text: #1f2937;
-      --muted: #5b6862;
-      --border: #d5e0da;
-      --ok-bg: #e3f2eb;
-      --ok-text: #1e6043;
-      --warn-bg: #fef3c7;
-      --warn-text: #92400e;
-      --danger-bg: #fee2e2;
-      --danger-text: #991b1b;
+      --text: #182230;
+      --muted: #5c6878;
+      --border: #dfd7c8;
+      --danger: #b91c1c;
+      --success: #15803d;
+      --warning: #b45309;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(18, 38, 67, 0.07);
+      --sidebar-w: 264px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      min-height: 100%;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--cream);
       color: var(--text);
-      line-height: 1.5;
-      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
     }
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 30;
+
+    h1, h2, h3, .serif {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      letter-spacing: 0.01em;
     }
-    .brand {
-      font-weight: 700;
-      color: var(--primary);
-      font-size: 1.05rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      cursor: pointer;
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 16px;
     }
-    #topActions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .badge {
-      display: inline-block;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
-    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
-    .badge-danger { background: var(--danger-bg); color: var(--danger-text); }
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 8px 13px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.86rem;
-      font-weight: 600;
-      text-decoration: none;
+
+    .hidden { display: none !important; }
+
+    /* ===== IDENTIDADE VISUAL & LOGO MONOGRAMA (LS + Ψ) ===== */
+    .logo-mark {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: background 0.15s ease;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--cream);
+      border: 1.5px solid var(--navy);
+      color: var(--navy);
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(18, 38, 67, 0.08);
     }
-    .btn:hover { background: var(--surface-soft); }
-    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-danger { background: var(--danger-bg); border-color: #fecaca; color: var(--danger-text); }
-    .btn-danger:hover { background: #fecaca; }
-    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-    }
-    .notice {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      color: var(--primary);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      margin-bottom: 16px;
-    }
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.92rem;
-      background: #fff;
-      color: var(--text);
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: 2px solid rgba(61, 87, 76, 0.25);
-      border-color: var(--primary);
-    }
-    textarea { min-height: 82px; resize: vertical; }
-    label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-      min-width: 560px;
-    }
-    th, td {
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: top;
-    }
-    th {
-      color: var(--muted);
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-    .actions-cell { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tabs-inline {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-    }
-    .tabs-inline button { flex: 1; }
-    .wrap { max-width: 960px; margin: 28px auto; padding: 0 18px; }
-    .grid-home { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 18px; }
-    .shell { display: grid; grid-template-columns: 230px 1fr; min-height: calc(100vh - 61px); }
-    aside {
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 16px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .nav {
-      width: 100%;
-      text-align: left;
-      border: none;
-      background: transparent;
-      padding: 10px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.9rem;
-      color: var(--text);
-      white-space: nowrap;
-    }
-    .nav:hover { background: var(--surface-soft); }
-    .nav.active { background: var(--surface-soft); color: var(--primary); }
-    main { padding: 24px; max-width: 1180px; width: 100%; min-width: 0; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .login-box { max-width: 460px; margin: 36px auto; padding: 22px; }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+
+    .logo-mark.sm { width: 40px; height: 40px; }
+
+    .brand-lockup {
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
+      gap: 12px;
     }
-    .modal {
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.05;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      font-weight: 700;
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* ===== LANDING / PÁGINA INSTITUCIONAL ===== */
+    .landing-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(245, 241, 234, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .landing-nav {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .hero {
+      padding: 48px 0 36px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: clamp(36px, 5vw, 54px);
+      line-height: 1.06;
+      color: var(--navy);
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 16px;
+      margin-bottom: 24px;
+      max-width: 580px;
+    }
+
+    .access-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .access-card {
       background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .access-card.admin-card {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .access-card.admin-card p { color: #d6dfeb; }
+
+    .photo-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .photo-box {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 18px;
+      background: linear-gradient(160deg, var(--sand), var(--navy-soft));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 18px;
+    }
+
+    .section {
+      padding: 44px 0;
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .about-topics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .topic-box {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .topic-box h4 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .topic-box p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .service-item {
+      background: var(--cream);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 20px;
-      width: 100%;
-      max-width: 520px;
-      max-height: 90vh;
-      overflow-y: auto;
     }
-    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      background: var(--primary);
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 0.88rem;
+
+    .service-item h3 {
+      font-size: 22px;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .service-item p { font-size: 14px; color: var(--muted); }
+
+    /* ===== BOTÕES ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 11px;
+      border: 1px solid transparent;
       font-weight: 600;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
-      z-index: 200;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+      text-decoration: none;
     }
+
+    .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 9px; }
+    .btn-block { width: 100%; }
+
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-navy:hover { background: var(--navy-dark); }
+
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-gold:hover { filter: brightness(0.94); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--navy);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { background: var(--cream); }
+
+    .btn-light-outline {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border-color: rgba(255,255,255,0.3);
+    }
+
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-success { background: #dcfce7; color: var(--success); }
+
+    /* ===== PORTAIS DE ACESSO (PACIENTE / ADMIN) ===== */
+    .auth-shell {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: linear-gradient(150deg, var(--cream) 0%, var(--navy-soft) 100%);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .auth-card.admin-theme {
+      border-top: 5px solid var(--navy);
+    }
+
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 5px; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(18, 38, 67, 0.1);
+    }
+
+    textarea { min-height: 86px; resize: vertical; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--cream);
+      padding: 4px;
+      border-radius: 11px;
+      gap: 4px;
+      margin: 16px 0;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active { background: var(--surface); color: var(--navy); box-shadow: 0 2px 6px rgba(18,38,67,0.08); }
+
+    .alert { padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 14px; }
+    .alert-error { background: #fee2e2; color: #991b1b; }
+    .alert-success { background: #dcfce7; color: #166534; }
+
+    /* ===== APP SHELL ===== */
+    .app-shell { display: flex; min-height: 100vh; min-height: 100dvh; }
+
+    .mobile-topbar {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 14px;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 40;
+    }
+
+    .menu-toggle {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--cream);
+      color: var(--navy);
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 24, 44, 0.45);
+      z-index: 45;
+    }
+    .sidebar-overlay.open { display: block; }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 50;
+      transition: transform 0.25s ease;
+    }
+
+    .nav-list { display: flex; flex-direction: column; gap: 5px; margin-top: 18px; flex: 1; overflow-y: auto; }
+
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 11px 13px;
+      border: none; background: transparent;
+      color: var(--muted); border-radius: 11px;
+      font-size: 14px; font-weight: 600; text-align: left; cursor: pointer;
+    }
+    .nav-btn:hover { background: var(--cream); color: var(--navy); }
+    .nav-btn.active { background: var(--navy); color: #fff; }
+
+    .user-box { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 12px; }
+
+    .main-content { flex: 1; margin-left: var(--sidebar-w); padding: 26px; min-width: 0; }
+
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .stat-value { font-size: 24px; font-weight: 700; color: var(--navy); margin-top: 4px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card h3 { font-size: 22px; color: var(--navy); margin-bottom: 14px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--cream); }
+
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .badge-navy { background: var(--navy-soft); color: var(--navy); }
+    .badge-green { background: #dcfce7; color: var(--success); }
+    .badge-yellow { background: #fef3c7; color: var(--warning); }
+    .badge-red { background: #fee2e2; color: var(--danger); }
+
+    .actions-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 32px;
+    }
+
+    @media (max-width: 900px) {
+      .hero, .about-grid { grid-template-columns: 1fr; }
+      .services-grid, .about-topics { grid-template-columns: 1fr; }
+      .access-cards { grid-template-columns: 1fr; }
+    }
+
     @media (max-width: 820px) {
-      .shell { grid-template-columns: 1fr; }
-      aside {
-        flex-direction: row;
-        overflow-x: auto;
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-        padding: 10px 12px;
-        -webkit-overflow-scrolling: touch;
-      }
-      .nav { width: auto; flex: 0 0 auto; padding: 8px 14px; }
-      main { padding: 14px; }
-      .kpis { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-      .login-box { margin: 20px 14px; padding: 18px; }
-    }
-    @media (max-width: 640px) {
-      header { padding: 12px 14px; }
-      .wrap { margin: 16px auto; padding: 0 12px; }
-      .grid-home { grid-template-columns: 1fr; }
-      .card { padding: 14px; }
-      .btn { min-height: 40px; }
-      .btn-sm { min-height: 34px; }
-      .row { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 480px) {
-      .kpis { grid-template-columns: 1fr; }
+      .mobile-topbar { display: flex; }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; padding: 76px 14px 28px; }
+      .section-card { padding: 20px; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand" onclick="goPortal('home')">PsiGestão <span class="badge badge-ok">100% Online</span></div>
-    <div id="topActions"></div>
-  </header>
-  <div id="app"></div>
-  <div id="modalRoot"></div>
+
+  <!-- ===== 1. PÁGINA INSTITUCIONAL (HOME) ===== -->
+  <div id="landingScreen">
+    <header class="landing-header">
+      <div class="landing-nav">
+        <div class="brand-lockup" onclick="openSection('home')" style="cursor:pointer;">
+          <div class="logo-mark sm" aria-hidden="true">
+            <span class="serif" style="font-size:19px;font-weight:700;">LS</span>
+          </div>
+          <div>
+            <div class="brand-title">Larissa Santos</div>
+            <span class="brand-sub">Psicóloga • PsiGestão</span>
+          </div>
+        </div>
+        <div class="nav-links">
+          <button class="btn btn-outline btn-sm" onclick="scrollToAbout()">Sobre mim</button>
+          <button class="btn btn-outline btn-sm" onclick="openPortal('patient')">Portal do Paciente</button>
+          <button class="btn btn-navy btn-sm" onclick="openPortal('admin')">Acesso ADMIN</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <div>
+          <span class="eyebrow">Atendimento Psicológico Online &amp; Presencial</span>
+          <h1>Cuidado ético, acolhedor e fundamentado para o seu desenvolvimento emocional.</h1>
+          <p>
+            Espaço digital exclusivo da <strong>Larissa Santos – Psicóloga</strong>. Todos os pacientes utilizam o mesmo
+            <strong>Portal do Paciente</strong> com login individual e dados isolados, enquanto a gestão clínica é centralizada no
+            <strong>Portal Administrativo (ADMIN)</strong>.
+          </p>
+
+          <div class="access-cards">
+            <div class="access-card">
+              <div>
+                <span class="badge badge-navy">Acesso Único • Pacientes</span>
+                <h3 style="font-size:24px;margin-top:8px;color:var(--navy);">Portal do Paciente</h3>
+                <p style="font-size:13px;color:var(--muted);margin-top:4px;">
+                  Consulte suas sessões, confirme presença, acompanhe tarefas e atualize seu perfil.
+                </p>
+              </div>
+              <button class="btn btn-navy btn-block" onclick="openPortal('patient')">Entrar no Portal do Paciente</button>
+            </div>
+
+            <div class="access-card admin-card">
+              <div>
+                <span class="badge" style="background:rgba(255,255,255,0.16);color:#fff;">Exclusivo Profissional</span>
+                <h3 style="font-size:24px;margin-top:8px;">Portal Administrativo</h3>
+                <p style="font-size:13px;margin-top:4px;">
+                  Gerencie pacientes, agenda, prontuários, atividades terapêuticas e financeiro.
+                </p>
+              </div>
+              <button class="btn btn-gold btn-block" onclick="openPortal('admin')">Acessar ADMIN</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="photo-frame">
+          <div class="photo-box" id="heroPhotoBox">
+            <img id="heroPhotoImg" class="hidden" alt="Fotografia de Larissa Santos — Psicóloga" />
+            <div id="heroPhotoPlaceholder">
+              <div class="logo-mark" style="margin:0 auto 14px;width:68px;height:68px;">
+                <span class="serif" style="font-size:26px;font-weight:700;">Ψ</span>
+              </div>
+              <p style="font-weight:700;color:var(--navy);margin-bottom:6px;">Fotografia de Larissa Santos</p>
+              <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+                Envie ou vincule a foto oficial da profissional no painel ADMIN ou aqui para exibição imediata.
+              </p>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;display:inline-flex;">
+                Carregar fotografia (local)
+                <input type="file" accept="image/*" class="hidden" onchange="handleBrandPhotoUpload(event)" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. SEÇÃO INSTITUCIONAL: SOBRE MIM -->
+      <section id="aboutSection" class="section">
+        <div class="section-card">
+          <div class="about-grid">
+            <div>
+              <span class="eyebrow">Página Institucional</span>
+              <h2 style="font-size:38px;color:var(--navy);margin-bottom:10px;">Sobre mim</h2>
+              <p style="color:var(--muted);font-size:15px;" id="aboutIntroText">
+                Campos preparados para a biografia oficial de <strong>Larissa Santos</strong>. Nenhuma informação biográfica
+                ou de formação foi inventada; atualize os campos abaixo ou no Portal Administrativo (ADMIN).
+              </p>
+              <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="openPortal('patient')">Ir para Portal do Paciente</button>
+                <button class="btn btn-navy btn-sm" onclick="openPortal('admin')">Editar no ADMIN</button>
+              </div>
+            </div>
+
+            <div class="about-topics">
+              <div class="topic-box">
+                <h4>Quem é Larissa Santos</h4>
+                <p id="bioWho">[A preencher: apresentação e registro profissional / CRP]</p>
+              </div>
+              <div class="topic-box">
+                <h4>História e Trajetória</h4>
+                <p id="bioHistory">[A preencher: percurso acadêmico e experiências]</p>
+              </div>
+              <div class="topic-box">
+                <h4>Interesse &amp; Escolha pela Psicologia</h4>
+                <p id="bioChoice">[A preencher: como surgiu o interesse e o motivo da escolha]</p>
+              </div>
+              <div class="topic-box">
+                <h4>Motivação &amp; Cuidado Emocional</h4>
+                <p id="bioVision">[A preencher: visão sobre cuidado, escuta e desenvolvimento emocional]</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. SERVIÇOS -->
+      <section class="section">
+        <div class="section-card">
+          <span class="eyebrow">Atendimento</span>
+          <h2 style="font-size:34px;color:var(--navy);">Serviços</h2>
+          <div class="services-grid">
+            <div class="service-item">
+              <h3>Psicoterapia Individual</h3>
+              <p>Acompanhamento contínuo voltado ao autoconhecimento, regulação emocional e saúde mental.</p>
+            </div>
+            <div class="service-item">
+              <h3>Atendimento Online</h3>
+              <p>Sessões remotas com sigilo, praticidade e acesso centralizado ao Portal do Paciente.</p>
+            </div>
+            <div class="service-item">
+              <h3>Atividades &amp; Acompanhamento</h3>
+              <p>Devolutivas, registros e tarefas terapêuticas organizadas entre as sessões.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Larissa Santos — Psicóloga • Portal do Paciente e Portal Administrativo (ADMIN) unificados com isolamento de dados.
+    </footer>
+  </div>
+
+  <!-- ===== 2. TELA DE LOGIN / CADASTRO (POR PORTAL: PACIENTE OU ADMIN) ===== -->
+  <div id="authScreen" class="auth-shell hidden">
+    <div id="authCard" class="auth-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <div class="brand-lockup">
+          <div class="logo-mark sm"><span class="serif" style="font-size:19px;font-weight:700;">LS</span></div>
+          <div>
+            <div id="authPortalTitle" class="brand-title" style="font-size:20px;">Portal do Paciente</div>
+            <span id="authPortalSub" class="brand-sub">Acesso Individual</span>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="backToLanding()">Sobre a Larissa</button>
+      </div>
+
+      <div id="authTabs" class="tabs">
+        <button class="tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">Entrar</button>
+        <button class="tab-btn" id="tabRegister" onclick="switchAuthTab('register')">Cadastrar Paciente</button>
+      </div>
+
+      <div id="authAlert" class="alert hidden"></div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="loginEmail">E-mail</label>
+          <input id="loginEmail" type="email" required placeholder="seuemail@exemplo.com" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Senha</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••" />
+        </div>
+        <button class="btn btn-navy btn-block" type="submit">Entrar</button>
+      </form>
+
+      <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label for="regName">Nome completo</label>
+          <input id="regName" type="text" required placeholder="Seu nome completo" />
+        </div>
+        <div class="form-group">
+          <label for="regEmail">E-mail</label>
+          <input id="regEmail" type="email" required placeholder="seuemail@exemplo.com" />
+        </div>
+        <div class="form-group">
+          <label for="regPhone">Telefone / WhatsApp</label>
+          <input id="regPhone" type="tel" placeholder="(00) 00000-0000" />
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Senha</label>
+          <input id="regPassword" type="password" minlength="4" required placeholder="Mínimo 4 caracteres" />
+        </div>
+        <button class="btn btn-navy btn-block" type="submit">Criar Conta de Paciente</button>
+      </form>
+
+      <div id="authHint" style="margin-top:14px;font-size:12px;color:var(--muted);background:var(--cream);padding:10px 12px;border-radius:10px;"></div>
+    </div>
+  </div>
+
+  <!-- ===== 3. APLICAÇÃO AUTENTICADA ===== -->
+  <div id="appScreen" class="app-shell hidden">
+    <header class="mobile-topbar">
+      <div class="brand-lockup">
+        <div class="logo-mark sm"><span class="serif" style="font-size:18px;font-weight:700;">LS</span></div>
+        <div class="brand-title" style="font-size:18px;">PsiGestão</div>
+      </div>
+      <button class="menu-toggle" aria-label="Abrir menu" onclick="toggleSidebar()">☰</button>
+    </header>
+
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="brand-lockup">
+        <div class="logo-mark sm"><span class="serif" style="font-size:18px;font-weight:700;">LS</span></div>
+        <div>
+          <div class="brand-title" style="font-size:18px;">Larissa Santos</div>
+          <span id="sidebarRoleLabel" class="brand-sub">Portal</span>
+        </div>
+      </div>
+
+      <nav id="navMenu" class="nav-list"></nav>
+
+      <div class="user-box">
+        <div id="userDisplayName" style="font-weight:700;font-size:14px;color:var(--navy);"></div>
+        <div id="userDisplayEmail" style="font-size:12px;color:var(--muted);margin-bottom:10px;"></div>
+        <button class="btn btn-outline btn-sm btn-block" style="margin-bottom:6px;" onclick="backToLanding()">Página Institucional</button>
+        <button class="btn btn-danger btn-sm btn-block" onclick="logout()">Sair</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div id="viewContainer"></div>
+    </main>
+  </div>
 
   <script>
-    const STORE_KEY = "psigestao_secure_demo_v2";
-    const ADMIN_SESSION_KEY = "psigestao_admin_session";
-    const PATIENT_SESSION_KEY = "psigestao_patient_session";
+    const DB_KEY = 'psigestao_larissa_db_v1';
+    const SESSION_KEY = 'psigestao_larissa_session_v1';
 
-    let db = null;
-    let portal = "home";
-    let adminTab = "agenda";
-    let adminAuthMode = "register";
+    let activePortalMode = 'patient'; // 'patient' | 'admin'
+    let currentView = 'dashboard';
 
-    function sha256Hex(str) {
-      const enc = new TextEncoder().encode(str);
-      return crypto.subtle.digest("SHA-256", enc).then(buf =>
-        Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("")
-      );
-    }
-
-    async function seedStore() {
-      const existing = localStorage.getItem(STORE_KEY);
-      if (existing) {
-        const parsed = JSON.parse(existing);
-        if (!parsed.admin) {
-          parsed.admin = { email: "", passHash: "", name: "", crp: "", phone: "", defaultMeetingLink: "" };
-          parsed.adminRegistered = false;
-        }
-        return parsed;
-      }
-      const initial = {
-        modality: "online",
-        adminRegistered: false,
-        admin: null,
-        patients: [
-          { id: "p1", name: "Mariana Silva", email: "mariana@exemplo.com", passHash: await sha256Hex("Pac@123"), phone: "(11) 99999-1111", price: 180, frequency: "Semanal" },
-          { id: "p2", name: "Lucas Mendes", email: "lucas@exemplo.com", passHash: await sha256Hex("Pac@123"), phone: "(11) 98888-2222", price: 220, frequency: "Quinzenal" }
+    function defaultDB() {
+      return {
+        brand: {
+          photoDataUrl: '',
+          crp: '',
+          who: '',
+          history: '',
+          choice: '',
+          vision: ''
+        },
+        users: [
+          {
+            id: 'u-admin-larissa',
+            role: 'admin',
+            name: 'Larissa Santos',
+            email: 'admin@larissasantos.psi.br',
+            phone: '',
+            password: 'admin123',
+            crp: '',
+            bio: ''
+          },
+          {
+            id: 'u-pac-demo',
+            role: 'patient',
+            name: 'Paciente Exemplo',
+            email: 'paciente@larissasantos.psi.br',
+            phone: '',
+            password: '123456',
+            birthDate: '',
+            notes: ''
+          }
         ],
-        appointments: [
-          { id: "a1", patientId: "p1", date: "2026-12-23", time: "16:00", modality: "online", status: "confirmed", attendance: "pending", attendanceAt: "", meetingLink: "https://meet.google.com/exemplo-mariana", price: 180, paid: false, method: "" },
-          { id: "a2", patientId: "p2", date: "2026-12-24", time: "10:00", modality: "online", status: "pending", attendance: "pending", attendanceAt: "", meetingLink: "https://meet.google.com/exemplo-lucas", price: 220, paid: false, method: "" },
-          { id: "a3", patientId: "p1", date: "2026-12-15", time: "16:00", modality: "online", status: "completed", attendance: "confirmed", attendanceAt: "2026-12-15 15:40", meetingLink: "https://meet.google.com/exemplo-mariana", price: 180, paid: true, method: "PIX" }
+        sessions: [
+          {
+            id: 's-1',
+            patientId: 'u-pac-demo',
+            date: new Date().toISOString().slice(0, 10),
+            time: '14:00',
+            type: 'Online',
+            status: 'Agendada',
+            confirmed: false,
+            price: 180,
+            paid: false
+          }
         ],
         records: [
-          { id: "r1", patientId: "p1", date: "2026-12-15", goals: "Reduzir crises noturnas", notes: "Melhora do sono após respiração diafragmática.", interventions: "Psicoeducação" }
+          {
+            id: 'r-1',
+            patientId: 'u-pac-demo',
+            date: new Date().toISOString().slice(0, 10),
+            summary: 'Registro inicial de acolhimento (visível apenas no ADMIN).'
+          }
         ],
         tasks: [
-          { id: "t1", patientId: "p1", title: "Diário emocional", description: "Registe uma situação de ansiedade.", dueDate: "2026-12-26", status: "pending", response: "" },
-          { id: "t2", patientId: "p2", title: "Leitura recomendada", description: "Capítulo 2 sobre decisão.", dueDate: "2026-12-20", status: "overdue", response: "" }
+          {
+            id: 't-1',
+            patientId: 'u-pac-demo',
+            title: 'Registro semanal',
+            description: 'Anotar momentos significativos da semana.',
+            done: false
+          }
         ]
       };
-      localStorage.setItem(STORE_KEY, JSON.stringify(initial));
-      return initial;
     }
 
-    function saveStore(data) { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
-
-    function showToast(msg) {
-      const old = document.querySelector(".toast");
-      if (old) old.remove();
-      const el = document.createElement("div");
-      el.className = "toast";
-      el.textContent = msg;
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 2800);
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) {
+          const db = defaultDB();
+          localStorage.setItem(DB_KEY, JSON.stringify(db));
+          return db;
+        }
+        return JSON.parse(raw);
+      } catch {
+        return defaultDB();
+      }
     }
 
-    function escapeHtml(s) {
-      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    function saveDB(db) {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
     }
 
-    function badge(status) {
-      const m = {
-        confirmed: ["Confirmada", "badge-ok"],
-        completed: ["Realizada", "badge-ok"],
-        pending: ["Pendente", "badge-warn"],
-        overdue: ["Atrasada", "badge-danger"],
-        cancelled: ["Cancelada", "badge-danger"]
-      };
-      const [l, c] = m[status] || [status, "badge-warn"];
-      return `<span class="badge ${c}">${l}</span>`;
+    function getSessionUser() {
+      const uid = sessionStorage.getItem(SESSION_KEY);
+      if (!uid) return null;
+      return loadDB().users.find(u => u.id === uid) || null;
     }
 
-    function attendanceBadge(att) {
-      const m = {
-        confirmed: ["Presença confirmada", "badge-ok"],
-        declined: ["Ausência informada", "badge-danger"],
-        pending: ["Aguardando confirmação", "badge-warn"]
-      };
-      const [l, c] = m[att] || ["Aguardando confirmação", "badge-warn"];
-      return `<span class="badge ${c}">${l}</span>`;
+    function uid(prefix) {
+      return prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     }
 
-    function pName(id) { return db.patients.find(p => p.id === id)?.name || "Paciente"; }
-    function hasAdminAccount() { return Boolean(db && db.admin && db.admin.email && db.admin.passHash); }
-    function goPortal(target) { portal = target; render(); }
-
-    function renderHome() {
-      document.getElementById("topActions").innerHTML = "";
-      document.getElementById("app").innerHTML = `
-        <div class="wrap">
-          <div class="notice">
-            <strong>Atendimento exclusivo online:</strong> Projeto completo em pacote único. A psicóloga realiza o próprio cadastro administrativo, gerencia perfis e agenda sessões; o paciente confirma presença diretamente no portal dele.
-          </div>
-          <div class="grid-home">
-            <div class="card">
-              <h2 style="color:var(--primary);margin-bottom:6px;">Portal Administrativo</h2>
-              <p style="color:var(--muted);font-size:0.9rem;margin-bottom:14px;">Faça seu próprio cadastro como psicóloga, edite seu perfil e os dados dos pacientes, agende consultas online e acompanhe o financeiro.</p>
-              <button class="btn btn-primary" style="width:100%;" onclick="goPortal('admin')">Entrar / Cadastrar como Psicóloga</button>
-            </div>
-            <div class="card">
-              <h2 style="color:var(--primary);margin-bottom:6px;">Portal do Paciente</h2>
-              <p style="color:var(--muted);font-size:0.9rem;margin-bottom:14px;">Veja suas sessões online, acesse o link da chamada, confirme presença, envie atividades e atualize seus dados.</p>
-              <button class="btn btn-primary" style="width:100%;" onclick="goPortal('patient')">Entrar como Paciente</button>
-            </div>
-          </div>
-          <div class="card" style="margin-top:18px;font-size:0.86rem;color:var(--muted);">
-            <strong>Aviso LGPD:</strong> Demonstração local com armazenamento no navegador (<code>localStorage</code>). Para dados clínicos reais em produção, utilize autenticação de servidor e controle de acesso no banco de dados.
-          </div>
-        </div>
-      `;
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
     }
 
-    async function registerAdmin(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const name = String(fd.get("name") || "").trim();
-      const crp = String(fd.get("crp") || "").trim();
-      const phone = String(fd.get("phone") || "").trim();
-      const defaultMeetingLink = String(fd.get("defaultMeetingLink") || "").trim();
-      const email = String(fd.get("email") || "").trim().toLowerCase();
-      const password = String(fd.get("password") || "");
-      const confirm = String(fd.get("confirmPassword") || "");
-
-      if (password.length < 6) { alert("A senha deve ter pelo menos 6 caracteres."); return; }
-      if (password !== confirm) { alert("As senhas não coincidem."); return; }
-
-      db.admin = { name, crp, phone, defaultMeetingLink, email, passHash: await sha256Hex(password) };
-      db.adminRegistered = true;
-      saveStore(db);
-      sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({ role: "admin", email, at: Date.now() }));
-      showToast("Cadastro administrativo criado com sucesso!");
-      render();
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
-    async function loginAdmin(e) {
-      e.preventDefault();
-      if (!hasAdminAccount()) { adminAuthMode = "register"; render(); return; }
-      const fd = new FormData(e.target);
-      const email = String(fd.get("email") || "").trim().toLowerCase();
-      const hash = await sha256Hex(String(fd.get("password") || ""));
-      if (email === db.admin.email.toLowerCase() && hash === db.admin.passHash) {
-        sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({ role: "admin", email, at: Date.now() }));
-        render();
+    function formatDate(d) {
+      if (!d) return '-';
+      const [y, m, day] = d.split('-');
+      return `${day}/${m}/${y}`;
+    }
+
+    function syncLandingBrand() {
+      const db = loadDB();
+      const b = db.brand || {};
+      const img = document.getElementById('heroPhotoImg');
+      const ph = document.getElementById('heroPhotoPlaceholder');
+      if (b.photoDataUrl) {
+        img.src = b.photoDataUrl;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
       } else {
-        alert("Credenciais administrativas inválidas.");
+        img.classList.add('hidden');
+        ph.classList.remove('hidden');
       }
+
+      document.getElementById('bioWho').textContent = b.who || '[A preencher: apresentação e CRP da Larissa Santos]';
+      document.getElementById('bioHistory').textContent = b.history || '[A preencher: história e trajetória profissional]';
+      document.getElementById('bioChoice').textContent = b.choice || '[A preencher: interesse e escolha pela psicologia]';
+      document.getElementById('bioVision').textContent = b.vision || '[A preencher: motivação e visão sobre cuidado emocional]';
     }
 
-    function logoutAdmin() {
-      sessionStorage.removeItem(ADMIN_SESSION_KEY);
-      render();
-    }
-
-    function renderAdminAuth() {
-      const registered = hasAdminAccount();
-      if (!registered) adminAuthMode = "register";
-
-      document.getElementById("topActions").innerHTML = `<button class="btn btn-sm" onclick="goPortal('home')">Início</button>`;
-      const registerForm = `
-        <h1 style="color:var(--primary);font-size:1.3rem;margin-bottom:6px;">${registered ? "Criar Novo Cadastro Admin" : "Cadastre-se como Psicóloga"}</h1>
-        <p style="color:var(--muted);font-size:0.86rem;margin-bottom:14px;">
-          ${registered ? "Já existe uma conta cadastrada. Criar uma nova substituirá o acesso administrativo atual." : "Crie seu próprio acesso administrativo com seus dados e senha."}
-        </p>
-        <form onsubmit="registerAdmin(event)">
-          <div style="margin-bottom:10px;"><label>Nome completo</label><input name="name" placeholder="Ex.: Dra. Ana Paula" required /></div>
-          <div class="row">
-            <div><label>CRP (opcional)</label><input name="crp" placeholder="Ex.: 06/123456" /></div>
-            <div><label>Telefone / WhatsApp</label><input name="phone" placeholder="(11) 99999-0000" /></div>
-          </div>
-          <div style="margin-bottom:10px;"><label>Link padrão de chamada (opcional)</label><input name="defaultMeetingLink" type="url" placeholder="https://meet.google.com/..." /></div>
-          <div style="margin-bottom:10px;"><label>Seu e-mail de acesso</label><input name="email" type="email" required /></div>
-          <div class="row">
-            <div><label>Crie sua senha</label><input name="password" type="password" minlength="6" required /></div>
-            <div><label>Confirmar senha</label><input name="confirmPassword" type="password" minlength="6" required /></div>
-          </div>
-          <button class="btn btn-primary" style="width:100%;" type="submit">Finalizar cadastro e entrar</button>
-        </form>
-      `;
-
-      const loginForm = `
-        <h1 style="color:var(--primary);font-size:1.3rem;margin-bottom:6px;">Login da Psicóloga</h1>
-        <p style="color:var(--muted);font-size:0.86rem;margin-bottom:14px;">Entre com o e-mail e a senha que você cadastrou.</p>
-        <form onsubmit="loginAdmin(event)">
-          <div style="margin-bottom:10px;"><label>E-mail</label><input name="email" type="email" required /></div>
-          <div style="margin-bottom:14px;"><label>Senha</label><input name="password" type="password" required /></div>
-          <button class="btn btn-primary" style="width:100%;" type="submit">Entrar</button>
-        </form>
-      `;
-
-      document.getElementById("app").innerHTML = `
-        <div class="card login-box">
-          ${registered ? `
-            <div class="tabs-inline">
-              <button class="btn btn-sm ${adminAuthMode==='login'?'btn-primary':''}" type="button" onclick="adminAuthMode='login';renderAdminAuth();">Entrar</button>
-              <button class="btn btn-sm ${adminAuthMode==='register'?'btn-primary':''}" type="button" onclick="adminAuthMode='register';renderAdminAuth();">Novo cadastro</button>
-            </div>
-          ` : ""}
-          ${adminAuthMode === "register" ? registerForm : loginForm}
-        </div>
-      `;
-    }
-
-    function renderAdminApp() {
-      document.getElementById("topActions").innerHTML = `
-        <span style="font-size:0.85rem;color:var(--muted);">${escapeHtml(db.admin.name)}</span>
-        <button class="btn btn-sm" onclick="adminTab='profile';render();">Meu Perfil</button>
-        <button class="btn btn-sm" onclick="goPortal('home')">Início</button>
-        <button class="btn btn-sm" onclick="logoutAdmin()">Sair</button>
-      `;
-      const pending = db.appointments.filter(a => a.status !== "cancelled" && !a.paid).reduce((s, a) => s + Number(a.price || 0), 0);
-      const revenue = db.appointments.filter(a => a.paid).reduce((s, a) => s + Number(a.price || 0), 0);
-      const confirmedPresence = db.appointments.filter(a => a.status !== "cancelled" && a.attendance === "confirmed").length;
-
-      const views = {
-        dashboard: `
-          <h1 style="color:var(--primary);margin-bottom:14px;">Dashboard</h1>
-          <div class="kpis">
-            <div class="card"><div style="font-size:0.8rem;color:var(--muted);">Pacientes</div><div style="font-size:1.6rem;font-weight:700;color:var(--primary);">${db.patients.length}</div></div>
-            <div class="card"><div style="font-size:0.8rem;color:var(--muted);">Presenças confirmadas</div><div style="font-size:1.6rem;font-weight:700;color:var(--primary);">${confirmedPresence}</div></div>
-            <div class="card"><div style="font-size:0.8rem;color:var(--muted);">Em aberto</div><div style="font-size:1.6rem;font-weight:700;color:var(--primary);">R$ ${pending.toFixed(2)}</div></div>
-            <div class="card"><div style="font-size:0.8rem;color:var(--muted);">Recebido</div><div style="font-size:1.6rem;font-weight:700;color:var(--primary);">R$ ${revenue.toFixed(2)}</div></div>
-          </div>
-          <div class="card">
-            <h2 style="font-size:1rem;color:var(--primary);margin-bottom:8px;">Sessões Online & Presença</h2>
-            <div class="table-wrap">
-              <table><thead><tr><th>Paciente</th><th>Data/Hora</th><th>Sessão</th><th>Presença</th></tr></thead><tbody>
-                ${db.appointments.map(a => `<tr>
-                  <td>${escapeHtml(pName(a.patientId))}</td>
-                  <td>${a.date} ${a.time}</td>
-                  <td>${badge(a.status)}</td>
-                  <td>${attendanceBadge(a.attendance)} ${a.attendanceAt ? `<br/><small style="color:var(--muted);">${a.attendanceAt}</small>` : ""}</td>
-                </tr>`).join("")}
-              </tbody></table>
-            </div>
-          </div>
-        `,
-        agenda: `
-          <h1 style="color:var(--primary);margin-bottom:14px;">Agenda Online</h1>
-          <div class="card" style="margin-bottom:14px;">
-            <form onsubmit="scheduleForPatient(event)">
-              <div class="row">
-                <div><label>Paciente</label><select name="patientId" required>${db.patients.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("")}</select></div>
-                <div><label>Data</label><input name="date" type="date" value="2026-12-26" required /></div>
-                <div><label>Hora</label><input name="time" type="time" value="14:00" required /></div>
-                <div><label>Link da chamada (Meet/Zoom)</label><input name="meetingLink" type="url" value="${escapeHtml(db.admin.defaultMeetingLink || '')}" placeholder="https://meet.google.com/..." required /></div>
-              </div>
-              <button class="btn btn-primary" type="submit">Marcar horário online</button>
-            </form>
-          </div>
-          <div class="card">
-            <div class="table-wrap">
-              <table><thead><tr><th>Paciente</th><th>Data/Hora</th><th>Link</th><th>Status</th><th>Presença</th><th>Ações</th></tr></thead><tbody>
-                ${db.appointments.map(a => `<tr>
-                  <td>${escapeHtml(pName(a.patientId))}</td>
-                  <td>${a.date} ${a.time}</td>
-                  <td>${a.meetingLink ? `<a href="${escapeHtml(a.meetingLink)}" target="_blank" rel="noopener">Abrir sala</a>` : "Sem link"}</td>
-                  <td>${badge(a.status)}</td>
-                  <td>${attendanceBadge(a.attendance)} ${a.attendanceAt ? `<br/><small style="color:var(--muted);">${a.attendanceAt}</small>` : ""}</td>
-                  <td class="actions-cell">
-                    ${a.status === "pending" ? `<button class="btn btn-sm btn-primary" onclick="setAppt('${a.id}','confirmed')">Confirmar</button>` : ""}
-                    ${a.status !== "completed" && a.status !== "cancelled" ? `<button class="btn btn-sm" onclick="setAppt('${a.id}','completed')">Concluir</button>` : ""}
-                    ${a.status !== "cancelled" ? `<button class="btn btn-sm btn-danger" onclick="setAppt('${a.id}','cancelled')">Cancelar</button>` : ""}
-                  </td>
-                </tr>`).join("")}
-              </tbody></table>
-            </div>
-          </div>
-        `,
-        patients: `
-          <h1 style="color:var(--primary);margin-bottom:14px;">Pacientes & Credenciais</h1>
-          <div class="card" style="margin-bottom:14px;">
-            <h2 style="font-size:1rem;color:var(--primary);margin-bottom:10px;">Cadastrar Novo Paciente</h2>
-            <form onsubmit="addPatient(event)">
-              <div class="row">
-                <div><label>Nome</label><input name="name" required /></div>
-                <div><label>E-mail (login)</label><input name="email" type="email" required /></div>
-                <div><label>Senha inicial</label><input name="password" type="password" value="Pac@123" required /></div>
-                <div><label>Telefone</label><input name="phone" required /></div>
-                <div><label>Frequência</label>
-                  <select name="frequency">
-                    <option value="Semanal">Semanal</option>
-                    <option value="Quinzenal">Quinzenal</option>
-                    <option value="Mensal">Mensal</option>
-                  </select>
-                </div>
-                <div><label>Valor sessão (R$)</label><input name="price" type="number" step="0.01" value="180" required /></div>
-              </div>
-              <button class="btn btn-primary" type="submit">Cadastrar paciente</button>
-            </form>
-          </div>
-          <div class="card">
-            <h2 style="font-size:1rem;color:var(--primary);margin-bottom:10px;">Lista de Pacientes</h2>
-            <div class="table-wrap">
-              <table><thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Frequência</th><th>Valor</th><th>Ações</th></tr></thead><tbody>
-                ${db.patients.map(p => `<tr>
-                  <td>${escapeHtml(p.name)}</td>
-                  <td>${escapeHtml(p.email)}</td>
-                  <td>${escapeHtml(p.phone || "-")}</td>
-                  <td>${escapeHtml(p.frequency || "Semanal")}</td>
-                  <td>R$ ${Number(p.price).toFixed(2)}</td>
-                  <td class="actions-cell">
-                    <button class="btn btn-sm btn-primary" onclick="openEditPatientModal('${p.id}')">Editar dados</button>
-                    <button class="btn btn-sm btn-danger" onclick="deletePatient('${p.id}')">Excluir</button>
-                  </td>
-                </tr>`).join("")}
-              </tbody></table>
-            </div>
-          </div>
-        `,
-        records: `
-          <h1 style="color:var(--primary);margin-bottom:14px;">Prontuário (Exclusivo Admin)</h1>
-          <div class="card" style="margin-bottom:14px;">
-            <form onsubmit="addRecord(event)">
-              <div class="row">
-                <div><label>Paciente</label><select name="patientId">${db.patients.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("")}</select></div>
-                <div><label>Objetivos</label><input name="goals" required /></div>
-              </div>
-              <div style="margin-bottom:10px;"><label>Evolução</label><textarea name="notes" required></textarea></div>
-              <button class="btn btn-primary" type="submit">Guardar</button>
-            </form>
-          </div>
-          <div class="card">${db.records.map(r => `<div style="padding:10px 0;border-bottom:1px solid var(--border);"><strong>${escapeHtml(pName(r.patientId))}</strong> · ${r.date}<p>${escapeHtml(r.notes)}</p></div>`).join("")}</div>
-        `,
-        finance: `
-          <h1 style="color:var(--primary);margin-bottom:14px;">Financeiro</h1>
-          <div class="card">
-            <div class="table-wrap">
-              <table><thead><tr><th>Paciente</th><th>Data</th><th>Valor</th><th>Estado</th><th>Ação</th></tr></thead><tbody>
-                ${db.appointments.map(a => `<tr><td>${escapeHtml(pName(a.patientId))}</td><td>${a.date} ${a.time}</td><td>R$ ${Number(a.price).toFixed(2)}</td><td>${a.paid ? '<span class="badge badge-ok">Pago</span>' : '<span class="badge badge-warn">Aberto</span>'}</td><td>${!a.paid ? `<button class="btn btn-sm btn-primary" onclick="payAppt('${a.id}')">Marcar PIX</button>` : "-"}</td></tr>`).join("")}
-              </tbody></table>
-            </div>
-          </div>
-        `,
-        profile: `
-          <h1 style="color:var(--primary);margin-bottom:14px;">Meu Perfil (Psicóloga / Admin)</h1>
-          <div class="card">
-            <form onsubmit="updateAdminProfile(event)">
-              <div class="row">
-                <div><label>Nome completo</label><input name="name" value="${escapeHtml(db.admin.name)}" required /></div>
-                <div><label>CRP</label><input name="crp" value="${escapeHtml(db.admin.crp || '')}" placeholder="Ex.: 06/123456" /></div>
-              </div>
-              <div class="row">
-                <div><label>E-mail de acesso</label><input name="email" type="email" value="${escapeHtml(db.admin.email)}" required /></div>
-                <div><label>Telefone / WhatsApp</label><input name="phone" value="${escapeHtml(db.admin.phone || '')}" placeholder="(11) 99999-0000" /></div>
-              </div>
-              <div style="margin-bottom:12px;">
-                <label>Link padrão da chamada (Meet / Zoom)</label>
-                <input name="defaultMeetingLink" type="url" value="${escapeHtml(db.admin.defaultMeetingLink || '')}" placeholder="https://meet.google.com/..." />
-              </div>
-              <div class="notice" style="margin-bottom:12px;">
-                Preencha abaixo apenas se quiser alterar sua senha de acesso.
-              </div>
-              <div class="row">
-                <div><label>Nova senha (opcional)</label><input name="newPassword" type="password" minlength="6" placeholder="Deixe em branco para manter" /></div>
-                <div><label>Confirmar nova senha</label><input name="confirmPassword" type="password" minlength="6" placeholder="Repita a nova senha" /></div>
-              </div>
-              <button class="btn btn-primary" type="submit">Salvar alterações do meu perfil</button>
-            </form>
-          </div>
-        `
+    function handleBrandPhotoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const db = loadDB();
+        db.brand = db.brand || {};
+        db.brand.photoDataUrl = reader.result;
+        saveDB(db);
+        syncLandingBrand();
       };
+      reader.readAsDataURL(file);
+    }
 
-      document.getElementById("app").innerHTML = `
-        <div class="shell">
-          <aside>
-            <button class="nav ${adminTab==='agenda'?'active':''}" onclick="adminTab='agenda';render();">Agenda Online</button>
-            <button class="nav ${adminTab==='dashboard'?'active':''}" onclick="adminTab='dashboard';render();">Dashboard</button>
-            <button class="nav ${adminTab==='patients'?'active':''}" onclick="adminTab='patients';render();">Pacientes</button>
-            <button class="nav ${adminTab==='records'?'active':''}" onclick="adminTab='records';render();">Prontuário</button>
-            <button class="nav ${adminTab==='finance'?'active':''}" onclick="adminTab='finance';render();">Financeiro</button>
-            <button class="nav ${adminTab==='profile'?'active':''}" onclick="adminTab='profile';render();">Meu Perfil</button>
-          </aside>
-          <main>${views[adminTab] || views.agenda}</main>
+    function scrollToAbout() {
+      document.getElementById('landingScreen').classList.remove('hidden');
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('aboutSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function openSection() {
+      backToLanding();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToLanding() {
+      syncLandingBrand();
+      document.getElementById('landingScreen').classList.remove('hidden');
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.add('hidden');
+      closeSidebar();
+    }
+
+    function openPortal(mode) {
+      activePortalMode = mode;
+      const existing = getSessionUser();
+      if (existing && existing.role === mode) {
+        enterApp(existing);
+        return;
+      }
+
+      document.getElementById('landingScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+
+      const card = document.getElementById('authCard');
+      const title = document.getElementById('authPortalTitle');
+      const sub = document.getElementById('authPortalSub');
+      const tabs = document.getElementById('authTabs');
+      const hint = document.getElementById('authHint');
+
+      if (mode === 'admin') {
+        card.classList.add('admin-theme');
+        title.textContent = 'Portal Administrativo';
+        sub.textContent = 'Exclusivo Larissa Santos (ADMIN)';
+        tabs.classList.add('hidden');
+        switchAuthTab('login');
+        hint.innerHTML = '<strong>ADMIN inicial:</strong> admin@larissasantos.psi.br / admin123';
+      } else {
+        card.classList.remove('admin-theme');
+        title.textContent = 'Portal do Paciente';
+        sub.textContent = 'Acesso Único • Dados Isolados';
+        tabs.classList.remove('hidden');
+        hint.innerHTML = '<strong>Paciente demo:</strong> paciente@larissasantos.psi.br / 123456';
+      }
+      showAuthAlert('', '');
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('tabLogin').classList.toggle('active', isLogin);
+      document.getElementById('tabRegister').classList.toggle('active', !isLogin);
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin || activePortalMode === 'admin');
+    }
+
+    function showAuthAlert(msg, type) {
+      const el = document.getElementById('authAlert');
+      if (!msg) { el.className = 'alert hidden'; el.textContent = ''; return; }
+      el.className = 'alert ' + (type === 'error' ? 'alert-error' : 'alert-success');
+      el.textContent = msg;
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const db = loadDB();
+      const user = db.users.find(u => u.email.toLowerCase() === email && u.password === password);
+      if (!user) {
+        showAuthAlert('E-mail ou senha inválidos.', 'error');
+        return;
+      }
+      if (user.role !== activePortalMode) {
+        showAuthAlert(
+          activePortalMode === 'admin'
+            ? 'Esta conta não possui permissão de ADMIN.'
+            : 'Use o Portal Administrativo (ADMIN) para esta conta.',
+          'error'
+        );
+        return;
+      }
+      sessionStorage.setItem(SESSION_KEY, user.id);
+      enterApp(user);
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      if (activePortalMode !== 'patient') return;
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const phone = document.getElementById('regPhone').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const db = loadDB();
+      if (db.users.some(u => u.email.toLowerCase() === email)) {
+        showAuthAlert('Este e-mail já está cadastrado.', 'error');
+        return;
+      }
+      const newPatient = {
+        id: uid('u'),
+        role: 'patient',
+        name,
+        email,
+        phone,
+        password,
+        birthDate: '',
+        notes: ''
+      };
+      db.users.push(newPatient);
+      saveDB(db);
+      sessionStorage.setItem(SESSION_KEY, newPatient.id);
+      enterApp(newPatient);
+    }
+
+    function logout() {
+      sessionStorage.removeItem(SESSION_KEY);
+      closeSidebar();
+      openPortal(activePortalMode);
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('open');
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebarOverlay').classList.remove('open');
+    }
+
+    function enterApp(user) {
+      document.getElementById('landingScreen').classList.add('hidden');
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+
+      document.getElementById('userDisplayName').textContent = user.name;
+      document.getElementById('userDisplayEmail').textContent = user.email;
+      document.getElementById('sidebarRoleLabel').textContent = user.role === 'admin' ? 'Portal ADMIN' : 'Portal do Paciente';
+
+      currentView = 'dashboard';
+      renderNav(user);
+      renderView();
+    }
+
+    function renderNav(user) {
+      const items = user.role === 'admin'
+        ? [
+            { id: 'dashboard', label: 'Visão Geral' },
+            { id: 'patients', label: 'Pacientes' },
+            { id: 'agenda', label: 'Agenda' },
+            { id: 'records', label: 'Prontuários' },
+            { id: 'tasks', label: 'Atividades' },
+            { id: 'finance', label: 'Financeiro' },
+            { id: 'about-edit', label: 'Sobre mim (Bio)' }
+          ]
+        : [
+            { id: 'dashboard', label: 'Início' },
+            { id: 'my-sessions', label: 'Minhas Sessões' },
+            { id: 'my-tasks', label: 'Minhas Atividades' },
+            { id: 'my-profile', label: 'Meu Perfil' }
+          ];
+
+      document.getElementById('navMenu').innerHTML = items.map(it =>
+        `<button class="nav-btn ${currentView === it.id ? 'active' : ''}" onclick="navigate('${it.id}')">${it.label}</button>`
+      ).join('');
+    }
+
+    function navigate(view) {
+      currentView = view;
+      closeSidebar();
+      const user = getSessionUser();
+      if (user) renderNav(user);
+      renderView();
+    }
+
+    function renderView() {
+      const user = getSessionUser();
+      if (!user) return;
+      const db = loadDB();
+      const el = document.getElementById('viewContainer');
+
+      if (user.role === 'admin') {
+        if (currentView === 'dashboard') return renderAdminDashboard(el, db);
+        if (currentView === 'patients') return renderAdminPatients(el, db);
+        if (currentView === 'agenda') return renderAdminAgenda(el, db);
+        if (currentView === 'records') return renderAdminRecords(el, db);
+        if (currentView === 'tasks') return renderAdminTasks(el, db);
+        if (currentView === 'finance') return renderAdminFinance(el, db);
+        if (currentView === 'about-edit') return renderAdminAboutEdit(el, db);
+      } else {
+        if (currentView === 'dashboard') return renderPatientDashboard(el, db, user);
+        if (currentView === 'my-sessions') return renderPatientSessions(el, db, user);
+        if (currentView === 'my-tasks') return renderPatientTasks(el, db, user);
+        if (currentView === 'my-profile') return renderPatientProfile(el, user);
+      }
+    }
+
+    function renderAdminDashboard(el, db) {
+      const patients = db.users.filter(u => u.role === 'patient');
+      const received = db.sessions.filter(s => s.paid).reduce((a, b) => a + Number(b.price || 0), 0);
+      const pending = db.sessions.filter(s => !s.paid && s.status !== 'Cancelada').reduce((a, b) => a + Number(b.price || 0), 0);
+
+      el.innerHTML = `
+        <h2 style="font-size:32px;color:var(--navy);margin-bottom:16px;">Painel Administrativo — Larissa Santos</h2>
+        <div class="grid-stats">
+          <div class="stat-card"><div class="stat-label">Pacientes</div><div class="stat-value">${patients.length}</div></div>
+          <div class="stat-card"><div class="stat-label">Sessões</div><div class="stat-value">${db.sessions.length}</div></div>
+          <div class="stat-card"><div class="stat-label">Recebido</div><div class="stat-value">${formatBRL(received)}</div></div>
+          <div class="stat-card"><div class="stat-label">A Receber</div><div class="stat-value">${formatBRL(pending)}</div></div>
+        </div>
+        <div class="card">
+          <h3>Agenda Recente</h3>
+          ${renderSessionsTable(db.sessions, db, true)}
         </div>
       `;
     }
 
-    async function updateAdminProfile(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const name = String(fd.get("name") || "").trim();
-      const crp = String(fd.get("crp") || "").trim();
-      const email = String(fd.get("email") || "").trim().toLowerCase();
-      const phone = String(fd.get("phone") || "").trim();
-      const defaultMeetingLink = String(fd.get("defaultMeetingLink") || "").trim();
-      const newPassword = String(fd.get("newPassword") || "");
-      const confirmPassword = String(fd.get("confirmPassword") || "");
-
-      if (newPassword) {
-        if (newPassword.length < 6) { alert("A nova senha deve ter pelo menos 6 caracteres."); return; }
-        if (newPassword !== confirmPassword) { alert("As senhas não coincidem."); return; }
-        db.admin.passHash = await sha256Hex(newPassword);
-      }
-
-      db.admin.name = name; db.admin.crp = crp; db.admin.email = email;
-      db.admin.phone = phone; db.admin.defaultMeetingLink = defaultMeetingLink;
-      saveStore(db);
-      sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({ role: "admin", email, at: Date.now() }));
-      showToast("Perfil administrativo atualizado!");
-      render();
+    function renderSessionsTable(sessions, db, isAdmin) {
+      if (!sessions.length) return `<p style="color:var(--muted);">Nenhuma sessão registrada.</p>`;
+      return `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data / Hora</th>
+                ${isAdmin ? '<th>Paciente</th>' : ''}
+                <th>Modalidade</th>
+                <th>Presença</th>
+                <th>Valor</th>
+                <th>Pagamento</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sessions.map(s => {
+                const p = db.users.find(u => u.id === s.patientId);
+                return `
+                  <tr>
+                    <td><strong>${formatDate(s.date)}</strong><br><small style="color:var(--muted)">${esc(s.time)}</small></td>
+                    ${isAdmin ? `<td>${esc(p ? p.name : 'Removido')}</td>` : ''}
+                    <td>${esc(s.type)}</td>
+                    <td><span class="badge ${s.confirmed ? 'badge-green' : 'badge-yellow'}">${s.confirmed ? 'Confirmada' : 'Aguardando'}</span></td>
+                    <td>${formatBRL(s.price)}</td>
+                    <td><span class="badge ${s.paid ? 'badge-green' : 'badge-navy'}">${s.paid ? 'Pago' : 'Pendente'}</span></td>
+                    <td>
+                      <div class="actions-row">
+                        ${!isAdmin ? `<button class="btn btn-navy btn-sm" onclick="confirmSession('${s.id}')">Confirmar</button>` : ''}
+                        ${isAdmin ? `
+                          <button class="btn btn-success btn-sm" onclick="togglePaid('${s.id}')">${s.paid ? 'Estornar' : 'Marcar Pago'}</button>
+                          <button class="btn btn-danger btn-sm" onclick="deleteSession('${s.id}')">Excluir</button>
+                        ` : ''}
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
     }
 
-    function openEditPatientModal(patientId) {
-      const p = db.patients.find(x => x.id === patientId);
-      if (!p) return;
-      document.getElementById("modalRoot").innerHTML = `
-        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
-          <div class="modal">
-            <div class="modal-header">
-              <h2 style="color:var(--primary);font-size:1.15rem;">Editar Dados do Paciente</h2>
-              <button class="btn btn-sm" onclick="closeModal()">Fechar</button>
-            </div>
-            <form onsubmit="savePatientEdit(event, '${p.id}')">
-              <div style="margin-bottom:10px;"><label>Nome completo</label><input name="name" value="${escapeHtml(p.name)}" required /></div>
-              <div class="row">
-                <div><label>E-mail (login)</label><input name="email" type="email" value="${escapeHtml(p.email)}" required /></div>
-                <div><label>Telefone</label><input name="phone" value="${escapeHtml(p.phone || '')}" required /></div>
-              </div>
-              <div class="row">
-                <div><label>Frequência</label>
-                  <select name="frequency">
-                    <option value="Semanal" ${p.frequency==='Semanal'?'selected':''}>Semanal</option>
-                    <option value="Quinzenal" ${p.frequency==='Quinzenal'?'selected':''}>Quinzenal</option>
-                    <option value="Mensal" ${p.frequency==='Mensal'?'selected':''}>Mensal</option>
-                  </select>
-                </div>
-                <div><label>Valor da sessão (R$)</label><input name="price" type="number" step="0.01" value="${Number(p.price || 0)}" required /></div>
-              </div>
-              <div style="margin-bottom:14px;">
-                <label>Redefinir senha do paciente (opcional)</label>
-                <input name="newPassword" type="password" minlength="6" placeholder="Deixe em branco para manter a senha atual" />
-              </div>
-              <div style="display:flex;gap:8px;justify-content:flex-end;">
-                <button class="btn" type="button" onclick="closeModal()">Cancelar</button>
-                <button class="btn btn-primary" type="submit">Salvar alterações</button>
-              </div>
-            </form>
+    function renderAdminPatients(el, db) {
+      const patients = db.users.filter(u => u.role === 'patient');
+      el.innerHTML = `
+        <h2 style="font-size:32px;color:var(--navy);margin-bottom:16px;">Pacientes</h2>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Ação</th></tr></thead>
+              <tbody>
+                ${patients.map(p => `
+                  <tr>
+                    <td><strong>${esc(p.name)}</strong></td>
+                    <td>${esc(p.email)}</td>
+                    <td>${esc(p.phone || '-')}</td>
+                    <td><button class="btn btn-danger btn-sm" onclick="deletePatient('${p.id}')">Remover</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
           </div>
         </div>
       `;
     }
 
-    function closeModal() { document.getElementById("modalRoot").innerHTML = ""; }
-
-    async function savePatientEdit(e, patientId) {
-      e.preventDefault();
-      const p = db.patients.find(x => x.id === patientId);
-      if (!p) return;
-      const fd = new FormData(e.target);
-      const email = String(fd.get("email") || "").trim().toLowerCase();
-      if (db.patients.some(x => x.id !== patientId && x.email.toLowerCase() === email)) {
-        alert("Já existe outro paciente com este e-mail.");
-        return;
-      }
-      p.name = String(fd.get("name") || "").trim();
-      p.email = email;
-      p.phone = String(fd.get("phone") || "").trim();
-      p.frequency = String(fd.get("frequency") || "Semanal");
-      p.price = Number(fd.get("price") || 0);
-      const newPassword = String(fd.get("newPassword") || "");
-      if (newPassword) p.passHash = await sha256Hex(newPassword);
-      saveStore(db);
-      closeModal();
-      showToast("Dados do paciente atualizados!");
-      render();
+    function deletePatient(id) {
+      const db = loadDB();
+      db.users = db.users.filter(u => u.id !== id);
+      db.sessions = db.sessions.filter(s => s.patientId !== id);
+      db.tasks = db.tasks.filter(t => t.patientId !== id);
+      db.records = db.records.filter(r => r.patientId !== id);
+      saveDB(db);
+      renderView();
     }
 
-    function deletePatient(patientId) {
-      if (!confirm("Deseja realmente excluir este paciente?")) return;
-      db.patients = db.patients.filter(p => p.id !== patientId);
-      saveStore(db);
-      showToast("Paciente removido.");
-      render();
+    function renderAdminAgenda(el, db) {
+      const patients = db.users.filter(u => u.role === 'patient');
+      el.innerHTML = `
+        <h2 style="font-size:32px;color:var(--navy);margin-bottom:16px;">Agenda</h2>
+        <div class="card">
+          <h3>Agendar Sessão</h3>
+          <form onsubmit="addSession(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Paciente</label>
+                <select id="sPatient" required>
+                  ${patients.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group"><label>Data</label><input id="sDate" type="date" required /></div>
+              <div class="form-group"><label>Hora</label><input id="sTime" type="time" required /></div>
+              <div class="form-group"><label>Modalidade</label><select id="sType"><option>Online</option><option>Presencial</option></select></div>
+              <div class="form-group"><label>Valor (R$)</label><input id="sPrice" type="number" step="0.01" value="180" required /></div>
+            </div>
+            <button class="btn btn-navy btn-sm" type="submit">Salvar Sessão</button>
+          </form>
+        </div>
+        <div class="card"><h3>Sessões</h3>${renderSessionsTable(db.sessions, db, true)}</div>
+      `;
     }
 
-    function scheduleForPatient(e) {
+    function addSession(e) {
       e.preventDefault();
-      const fd = new FormData(e.target);
-      const patientId = fd.get("patientId");
-      const date = fd.get("date");
-      const time = fd.get("time");
-      const meetingLink = String(fd.get("meetingLink") || "").trim();
-      if (db.appointments.some(a => a.date === date && a.time === time && a.status !== "cancelled")) {
-        alert("Já existe uma sessão ativa nesse dia e horário.");
-        return;
-      }
-      const p = db.patients.find(x => x.id === patientId);
-      db.appointments.unshift({
-        id: "a_" + Date.now(), patientId, date, time, modality: "online",
-        status: "confirmed", attendance: "pending", attendanceAt: "",
-        meetingLink, price: Number(p?.price || 0), paid: false, method: ""
+      const db = loadDB();
+      db.sessions.push({
+        id: uid('s'),
+        patientId: document.getElementById('sPatient').value,
+        date: document.getElementById('sDate').value,
+        time: document.getElementById('sTime').value,
+        type: document.getElementById('sType').value,
+        status: 'Agendada',
+        confirmed: false,
+        price: Number(document.getElementById('sPrice').value || 0),
+        paid: false
       });
-      saveStore(db);
-      showToast("Horário online marcado para o paciente.");
-      render();
+      saveDB(db);
+      renderView();
     }
 
-    function setAppt(id, status) { const a = db.appointments.find(x => x.id === id); if (a) a.status = status; saveStore(db); render(); }
-    function payAppt(id) { const a = db.appointments.find(x => x.id === id); if (a) { a.paid = true; a.method = "PIX"; } saveStore(db); render(); }
+    function confirmSession(id) {
+      const db = loadDB();
+      const s = db.sessions.find(x => x.id === id);
+      if (s) { s.confirmed = true; saveDB(db); renderView(); }
+    }
 
-    async function addPatient(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const email = String(fd.get("email")).trim().toLowerCase();
-      if (db.patients.some(x => x.email.toLowerCase() === email)) {
-        alert("Já existe um paciente cadastrado com este e-mail.");
-        return;
-      }
-      db.patients.push({
-        id: "p_" + Date.now(),
-        name: String(fd.get("name")).trim(),
-        email,
-        passHash: await sha256Hex(String(fd.get("password"))),
-        phone: String(fd.get("phone")).trim(),
-        price: Number(fd.get("price") || 0),
-        frequency: String(fd.get("frequency") || "Semanal")
-      });
-      saveStore(db);
-      showToast("Paciente cadastrado com sucesso!");
-      render();
+    function togglePaid(id) {
+      const db = loadDB();
+      const s = db.sessions.find(x => x.id === id);
+      if (s) { s.paid = !s.paid; saveDB(db); renderView(); }
+    }
+
+    function deleteSession(id) {
+      const db = loadDB();
+      db.sessions = db.sessions.filter(x => x.id !== id);
+      saveDB(db);
+      renderView();
+    }
+
+    function renderAdminRecords(el, db) {
+      const patients = db.users.filter(u => u.role === 'patient');
+      el.innerHTML = `
+        <h2 style="font-size:32px;color:var(--navy);margin-bottom:16px;">Prontuários (Sigilo ADMIN)</h2>
+        <div class="card">
+          <h3>Novo Registro Clínico</h3>
+          <form onsubmit="addRecord(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Paciente</label>
+                <select id="rPatient" required>
+                  ${patients.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group"><label>Data</label><input id="rDate" type="date" value="${new Date().toISOString().slice(0,10)}" required /></div>
+            </div>
+            <div class="form-group"><label>Evolução / Observações</label><textarea id="rSummary" required></textarea></div>
+            <button class="btn btn-navy btn-sm" type="submit">Salvar Prontuário</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Registros</h3>
+          ${db.records.map(r => {
+            const p = db.users.find(u => u.id === r.patientId);
+            return `<div style="padding:12px 0;border-bottom:1px solid var(--border);">
+              <strong>${esc(p ? p.name : 'Paciente')}</strong> • <small style="color:var(--muted)">${formatDate(r.date)}</small>
+              <p style="margin-top:4px;font-size:14px;">${esc(r.summary)}</p>
+            </div>`;
+          }).join('') || '<p style="color:var(--muted);">Sem registros.</p>'}
+        </div>
+      `;
     }
 
     function addRecord(e) {
       e.preventDefault();
-      const fd = new FormData(e.target);
-      db.records.unshift({ id: "r_" + Date.now(), patientId: fd.get("patientId"), date: new Date().toISOString().slice(0,10), goals: fd.get("goals"), notes: fd.get("notes") });
-      saveStore(db);
-      showToast("Evolução salva no prontuário.");
-      render();
+      const db = loadDB();
+      db.records.unshift({
+        id: uid('r'),
+        patientId: document.getElementById('rPatient').value,
+        date: document.getElementById('rDate').value,
+        summary: document.getElementById('rSummary').value.trim()
+      });
+      saveDB(db);
+      renderView();
     }
 
-    async function loginPatient(e) {
+    function renderAdminTasks(el, db) {
+      const patients = db.users.filter(u => u.role === 'patient');
+      el.innerHTML = `
+        <h2 style="font-size:32px;color:var(--navy);margin-bottom:16px;">Atividades Terapêuticas</h2>
+        <div class="card">
+          <h3>Nova Atividade</h3>
+          <form onsubmit="addTask(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Paciente</label>
+                <select id="tPatient" required>
+                  ${patients.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group"><label>Título</label><input id="tTitle" type="text" required /></div>
+            </div>
+            <div class="form-group"><label>Descrição</label><textarea id="tDesc"></textarea></div>
+            <button class="btn btn-navy btn-sm" type="submit">Enviar Atividade</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Atividades Enviadas</h3>
+          ${db.tasks.map(t => {
+            const p = db.users.find(u => u.id === t.patientId);
+            return `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;">
+              <div><strong>${esc(t.title)}</strong> <small style="color:var(--muted);">(${esc(p ? p.name : '-')})</small><br><small>${esc(t.description)}</small></div>
+              <span class="badge ${t.done ? 'badge-green' : 'badge-yellow'}">${t.done ? 'Concluída' : 'Pendente'}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function addTask(e) {
       e.preventDefault();
-      const fd = new FormData(e.target);
-      const email = String(fd.get("email") || "").trim().toLowerCase();
-      const hash = await sha256Hex(String(fd.get("password") || ""));
-      const p = db.patients.find(x => x.email.toLowerCase() === email && x.passHash === hash);
-      if (p) {
-        sessionStorage.setItem(PATIENT_SESSION_KEY, JSON.stringify({ role: "patient", patientId: p.id, at: Date.now() }));
-        render();
-      } else {
-        alert("E-mail ou senha inválidos.");
-      }
+      const db = loadDB();
+      db.tasks.push({
+        id: uid('t'),
+        patientId: document.getElementById('tPatient').value,
+        title: document.getElementById('tTitle').value.trim(),
+        description: document.getElementById('tDesc').value.trim(),
+        done: false
+      });
+      saveDB(db);
+      renderView();
     }
 
-    function logoutPatient() {
-      sessionStorage.removeItem(PATIENT_SESSION_KEY);
-      render();
+    function renderAdminFinance(el, db) {
+      const paid = db.sessions.filter(s => s.paid).reduce((a, b) => a + Number(b.price || 0), 0);
+      const pending = db.sessions.filter(s => !s.paid && s.status !== 'Cancelada').reduce((a, b) => a + Number(b.price || 0), 0);
+      el.innerHTML = `
+        <h2 style="font-size:32px;color:var(--navy);margin-bottom:16px;">Financeiro</h2>
+        <div class="grid-stats">
+          <div class="stat-card"><div class="stat-label">Recebido</div><div class="stat-value">${formatBRL(paid)}</div></div>
+          <div class="stat-card"><div class="stat-label">Pendente</div><div class="stat-value">${formatBRL(pending)}</div></div>
+        </div>
+        <div class="card"><h3>Lançamentos</h3>${renderSessionsTable(db.sessions, db, true)}</div>
+      `;
     }
 
-    function renderPatientLogin() {
-      document.getElementById("topActions").innerHTML = `<button class="btn btn-sm" onclick="goPortal('home')">Início</button>`;
-      document.getElementById("app").innerHTML = `
-        <div class="card login-box">
-          <h1 style="color:var(--primary);font-size:1.3rem;margin-bottom:6px;">Login do Paciente</h1>
-          <p style="color:var(--muted);font-size:0.86rem;margin-bottom:14px;">Demo: <code>mariana@exemplo.com</code> / <code>Pac@123</code></p>
-          <form onsubmit="loginPatient(event)">
-            <div style="margin-bottom:10px;"><label>E-mail</label><input name="email" type="email" required /></div>
-            <div style="margin-bottom:14px;"><label>Senha</label><input name="password" type="password" required /></div>
-            <button class="btn btn-primary" style="width:100%;" type="submit">Entrar</button>
+    function renderAdminAboutEdit(el, db) {
+      const b = db.brand || {};
+      el.innerHTML = `
+        <h2 style="font-size:32px;color:var(--navy);margin-bottom:16px;">Sobre mim (Página Institucional)</h2>
+        <div class="card">
+          <div id="aboutSaveMsg" class="alert hidden"></div>
+          <form onsubmit="saveBrandBio(event)">
+            <div class="form-group">
+              <label>Fotografia da Larissa Santos</label>
+              <input type="file" accept="image/*" onchange="handleBrandPhotoUpload(event)" />
+            </div>
+            <div class="form-group"><label>Quem é Larissa Santos / CRP</label><textarea id="bWho">${esc(b.who || '')}</textarea></div>
+            <div class="form-group"><label>História e trajetória</label><textarea id="bHistory">${esc(b.history || '')}</textarea></div>
+            <div class="form-group"><label>Interesse e escolha pela psicologia</label><textarea id="bChoice">${esc(b.choice || '')}</textarea></div>
+            <div class="form-group"><label>Motivação e visão sobre cuidado emocional</label><textarea id="bVision">${esc(b.vision || '')}</textarea></div>
+            <button class="btn btn-navy btn-sm" type="submit">Salvar Biografia</button>
           </form>
         </div>
       `;
     }
 
-    function renderPatientApp(patientId) {
-      const p = db.patients.find(x => x.id === patientId);
-      if (!p) return logoutPatient();
-      const appts = db.appointments.filter(a => a.patientId === p.id);
-      const tasks = db.tasks.filter(t => t.patientId === p.id);
+    function saveBrandBio(e) {
+      e.preventDefault();
+      const db = loadDB();
+      db.brand = db.brand || {};
+      db.brand.who = document.getElementById('bWho').value.trim();
+      db.brand.history = document.getElementById('bHistory').value.trim();
+      db.brand.choice = document.getElementById('bChoice').value.trim();
+      db.brand.vision = document.getElementById('bVision').value.trim();
+      saveDB(db);
+      syncLandingBrand();
+      const msg = document.getElementById('aboutSaveMsg');
+      msg.className = 'alert alert-success';
+      msg.textContent = 'Biografia atualizada na página institucional!';
+    }
 
-      document.getElementById("topActions").innerHTML = `
-        <span style="font-size:0.85rem;color:var(--muted);">${escapeHtml(p.name)}</span>
-        <button class="btn btn-sm" onclick="goPortal('home')">Início</button>
-        <button class="btn btn-sm" onclick="logoutPatient()">Sair</button>
+    function renderPatientDashboard(el, db, user) {
+      const mySessions = db.sessions.filter(s => s.patientId === user.id);
+      const myTasks = db.tasks.filter(t => t.patientId === user.id);
+      el.innerHTML = `
+        <h2 style="font-size:32px;color:var(--navy);margin-bottom:16px;">Olá, ${esc(user.name)}</h2>
+        <div class="grid-stats">
+          <div class="stat-card"><div class="stat-label">Minhas Sessões</div><div class="stat-value">${mySessions.length}</div></div>
+          <div class="stat-card"><div class="stat-label">Atividades Pendentes</div><div class="stat-value">${myTasks.filter(t => !t.done).length}</div></div>
+        </div>
+        <div class="card"><h3>Próximas Sessões</h3>${renderSessionsTable(mySessions, db, false)}</div>
       `;
+    }
 
-      document.getElementById("app").innerHTML = `
-        <div class="wrap">
-          <h1 style="color:var(--primary);margin-bottom:4px;">Olá, ${escapeHtml(p.name)}</h1>
-          <p style="color:var(--muted);margin-bottom:16px;">Atendimento 100% online. Confirme sua presença nas sessões agendadas.</p>
+    function renderPatientSessions(el, db, user) {
+      const mySessions = db.sessions.filter(s => s.patientId === user.id);
+      el.innerHTML = `<h2 style="font-size:32px;color:var(--navy);margin-bottom:16px;">Minhas Sessões</h2><div class="card">${renderSessionsTable(mySessions, db, false)}</div>`;
+    }
 
-          <div class="card" style="margin-bottom:16px;">
-            <h2 style="font-size:1rem;color:var(--primary);margin-bottom:10px;">Minhas Sessões Online</h2>
-            <div class="table-wrap">
-              <table><thead><tr><th>Data/Hora</th><th>Sala Online</th><th>Status</th><th>Presença</th><th>Confirmar</th></tr></thead><tbody>
-                ${appts.map(a => `<tr>
-                  <td>${a.date} ${a.time}</td>
-                  <td>${a.meetingLink ? `<a href="${escapeHtml(a.meetingLink)}" target="_blank" rel="noopener">Entrar na chamada</a>` : "Aguardando link"}</td>
-                  <td>${badge(a.status)}</td>
-                  <td>${attendanceBadge(a.attendance)}</td>
-                  <td class="actions-cell">
-                    ${a.status !== "cancelled" && a.status !== "completed" ? `
-                      <button class="btn btn-sm btn-primary" onclick="setAttendance('${a.id}','confirmed')">Confirmar</button>
-                      <button class="btn btn-sm" onclick="setAttendance('${a.id}','declined')">Não poderei ir</button>
-                    ` : "-"}
-                  </td>
-                </tr>`).join("")}
-              </tbody></table>
+    function renderPatientTasks(el, db, user) {
+      const myTasks = db.tasks.filter(t => t.patientId === user.id);
+      el.innerHTML = `
+        <h2 style="font-size:32px;color:var(--navy);margin-bottom:16px;">Minhas Atividades</h2>
+        <div class="card">
+          ${myTasks.map(t => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;">
+              <div><strong>${esc(t.title)}</strong><p style="font-size:13px;color:var(--muted);">${esc(t.description)}</p></div>
+              <button class="btn ${t.done ? 'btn-success' : 'btn-outline'} btn-sm" onclick="toggleTask('${t.id}')">${t.done ? 'Concluída ✓' : 'Marcar concluída'}</button>
             </div>
-          </div>
-
-          <div class="card" style="margin-bottom:16px;">
-            <h2 style="font-size:1rem;color:var(--primary);margin-bottom:10px;">Solicitar Novo Horário Online</h2>
-            <form onsubmit="requestAppt(event, '${p.id}')">
-              <div class="row">
-                <div><label>Data</label><input name="date" type="date" value="2026-12-28" required /></div>
-                <div><label>Hora</label><input name="time" type="time" value="15:00" required /></div>
-              </div>
-              <button class="btn btn-primary" type="submit">Solicitar sessão online</button>
-            </form>
-          </div>
-
-          <div class="card" style="margin-bottom:16px;">
-            <h2 style="font-size:1rem;color:var(--primary);margin-bottom:10px;">Minhas Atividades</h2>
-            ${tasks.map(t => `
-              <div style="padding:10px 0;border-bottom:1px solid var(--border);">
-                <strong>${escapeHtml(t.title)}</strong> ${badge(t.status)}
-                <p style="color:var(--muted);font-size:0.88rem;margin:4px 0;">${escapeHtml(t.description)}</p>
-                <textarea id="r_${t.id}" placeholder="Escreva sua resposta...">${escapeHtml(t.response || "")}</textarea>
-                <button class="btn btn-sm btn-primary" style="margin-top:6px;" onclick="doneTask('${t.id}')">Enviar resposta</button>
-              </div>
-            `).join("") || "<p style='color:var(--muted);'>Sem atividades.</p>"}
-          </div>
-
-          <div class="card">
-            <h2 style="font-size:1rem;color:var(--primary);margin-bottom:10px;">Meus Dados</h2>
-            <form onsubmit="updateMyPatientProfile(event, '${p.id}')">
-              <div class="row">
-                <div><label>Nome</label><input name="name" value="${escapeHtml(p.name)}" required /></div>
-                <div><label>E-mail</label><input name="email" type="email" value="${escapeHtml(p.email)}" required /></div>
-                <div><label>Telefone</label><input name="phone" value="${escapeHtml(p.phone || '')}" required /></div>
-              </div>
-              <div class="row">
-                <div><label>Nova senha (opcional)</label><input name="newPassword" type="password" minlength="6" placeholder="Deixe em branco para manter" /></div>
-              </div>
-              <button class="btn btn-primary" type="submit">Atualizar meus dados</button>
-            </form>
-          </div>
+          `).join('') || '<p style="color:var(--muted);">Nenhuma atividade atribuída.</p>'}
         </div>
       `;
     }
 
-    async function updateMyPatientProfile(e, patientId) {
-      e.preventDefault();
-      const p = db.patients.find(x => x.id === patientId);
-      if (!p) return;
-      const fd = new FormData(e.target);
-      const email = String(fd.get("email") || "").trim().toLowerCase();
-      if (db.patients.some(x => x.id !== patientId && x.email.toLowerCase() === email)) {
-        alert("Este e-mail já está em uso por outro paciente.");
-        return;
-      }
-      p.name = String(fd.get("name") || "").trim();
-      p.email = email;
-      p.phone = String(fd.get("phone") || "").trim();
-      const newPassword = String(fd.get("newPassword") || "");
-      if (newPassword) p.passHash = await sha256Hex(newPassword);
-      saveStore(db);
-      showToast("Seus dados foram atualizados!");
-      render();
-    }
-
-    function setAttendance(id, value) {
-      const a = db.appointments.find(x => x.id === id);
-      if (!a) return;
-      a.attendance = value;
-      a.attendanceAt = new Date().toISOString().replace("T", " ").slice(0, 16);
-      saveStore(db);
-      showToast("Presença atualizada.");
-      render();
-    }
-
-    function requestAppt(e, patientId) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const date = fd.get("date");
-      const time = fd.get("time");
-      if (db.appointments.some(a => a.date === date && a.time === time && a.status !== "cancelled")) {
-        alert("Horário já ocupado.");
-        return;
-      }
-      const p = db.patients.find(x => x.id === patientId);
-      db.appointments.unshift({
-        id: "a_" + Date.now(), patientId, date, time, modality: "online",
-        status: "pending", attendance: "pending", attendanceAt: "",
-        meetingLink: "", price: Number(p?.price || 0), paid: false, method: ""
-      });
-      saveStore(db);
-      showToast("Solicitação online enviada para aprovação.");
-      render();
-    }
-
-    function doneTask(id) {
+    function toggleTask(id) {
+      const db = loadDB();
       const t = db.tasks.find(x => x.id === id);
-      const el = document.getElementById("r_" + id);
-      if (t) { t.response = el ? el.value : t.response; t.status = "completed"; }
-      saveStore(db);
-      showToast("Resposta enviada.");
-      render();
+      if (t) { t.done = !t.done; saveDB(db); renderView(); }
     }
 
-    async function render() {
-      db = await seedStore();
-      if (portal === "admin") {
-        const sess = JSON.parse(sessionStorage.getItem(ADMIN_SESSION_KEY) || "null");
-        if (!hasAdminAccount() || !sess || sess.role !== "admin") renderAdminAuth();
-        else renderAdminApp();
-      } else if (portal === "patient") {
-        const sess = JSON.parse(sessionStorage.getItem(PATIENT_SESSION_KEY) || "null");
-        if (!sess || sess.role !== "patient") renderPatientLogin();
-        else renderPatientApp(sess.patientId);
-      } else {
-        renderHome();
-      }
+    function renderPatientProfile(el, user) {
+      el.innerHTML = `
+        <h2 style="font-size:32px;color:var(--navy);margin-bottom:16px;">Meu Perfil</h2>
+        <div class="card">
+          <div id="pMsg" class="alert hidden"></div>
+          <form onsubmit="savePatientProfile(event)">
+            <div class="form-grid">
+              <div class="form-group"><label>Nome</label><input id="pName" type="text" value="${esc(user.name)}" required /></div>
+              <div class="form-group"><label>Telefone</label><input id="pPhone" type="tel" value="${esc(user.phone || '')}" /></div>
+            </div>
+            <button class="btn btn-navy btn-sm" type="submit">Salvar</button>
+          </form>
+        </div>
+      `;
     }
 
-    render();
+    function savePatientProfile(e) {
+      e.preventDefault();
+      const user = getSessionUser();
+      const db = loadDB();
+      const target = db.users.find(u => u.id === user.id);
+      if (!target) return;
+      target.name = document.getElementById('pName').value.trim();
+      target.phone = document.getElementById('pPhone').value.trim();
+      saveDB(db);
+      document.getElementById('userDisplayName').textContent = target.name;
+      const msg = document.getElementById('pMsg');
+      msg.className = 'alert alert-success';
+      msg.textContent = 'Perfil atualizado.';
+    }
+
+    // Inicialização
+    syncLandingBrand();
+    const sessionUser = getSessionUser();
+    if (sessionUser) {
+      activePortalMode = sessionUser.role;
+      enterApp(sessionUser);
+    }
   </script>
 </body>
 </html>
