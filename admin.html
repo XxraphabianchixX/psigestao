@@ -434,9 +434,101 @@
       .main { margin-left: 0; width: 100%; padding: 18px; }
       .patients-layout, .profile-layout { grid-template-columns: 1fr; }
     }
+
+    /* Tela de login obrigatória (Supabase Auth) */
+    #auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: linear-gradient(135deg, #1b2e3c 0%, #2a4557 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #auth-gate.hidden { display: none; }
+    .auth-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 36px 32px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+      text-align: center;
+    }
+    .auth-card h2 {
+      margin: 0 0 8px;
+      color: #1b2e3c;
+      font-size: 1.45rem;
+    }
+    .auth-card p {
+      margin: 0 0 22px;
+      color: #5f6f7d;
+      font-size: 0.9rem;
+    }
+    .auth-card label {
+      display: block;
+      text-align: left;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #1b2e3c;
+      margin-bottom: 6px;
+    }
+    .auth-card input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #d5dde3;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+      box-sizing: border-box;
+    }
+    .auth-card button[type="submit"] {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #2f6f63;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .auth-card button[type="submit"]:hover { background: #265c52; }
+    .auth-error {
+      color: #b42318;
+      background: #fef3f2;
+      border: 1px solid #fecdca;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+    body.auth-locked > .sidebar,
+    body.auth-locked > .main {
+      visibility: hidden;
+      pointer-events: none;
+    }
   </style>
 </head>
-<body>
+<body class="auth-locked">
+
+  <!-- Trava de Login (Supabase Auth) -->
+  <div id="auth-gate">
+    <div class="auth-card">
+      <h2>PsiGestão Admin</h2>
+      <p>Entre com seu e-mail e senha de administrador para acessar o painel.</p>
+      <div id="auth-error" class="auth-error"></div>
+      <form id="form-admin-login">
+        <label for="admin-login-email">E-mail</label>
+        <input type="email" id="admin-login-email" placeholder="admin@larissasantos.psi.br" required autocomplete="username" />
+        <label for="admin-login-password">Senha</label>
+        <input type="password" id="admin-login-password" placeholder="Sua senha" required autocomplete="current-password" />
+        <button type="submit" id="btn-admin-login">Entrar no Painel</button>
+      </form>
+    </div>
+  </div>
 
   <!-- Menu Lateral (5 abas principais) -->
   <aside class="sidebar">
@@ -630,6 +722,7 @@
             <div><label>E-mail *</label><input type="email" id="new-email" required /></div>
             <div><label>Telefone / WhatsApp</label><input type="text" id="new-phone" placeholder="(11) 99999-9999" /></div>
             <div><label>Data de nascimento</label><input type="date" id="new-birth" /></div>
+            <div><label>Senha provisória (opcional)</label><input type="password" id="new-password" placeholder="Mín. 6 caracteres (Supabase Auth)" minlength="6" autocomplete="new-password" /></div>
           </div>
           <div style="margin-bottom:16px;">
             <label>Observações iniciais</label>
@@ -1070,9 +1163,10 @@
 
     document.getElementById('patient-search').addEventListener('input', renderPatients);
 
-    // Novo Paciente + redirecionamento automático
+    // Novo Paciente + criação opcional de acesso via Supabase Auth
     document.getElementById('form-new-patient').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const tempPassword = (document.getElementById('new-password')?.value || '').trim();
       const newP = {
         id: String(Date.now()),
         name: document.getElementById('new-name').value.trim(),
@@ -1080,9 +1174,26 @@
         phone: document.getElementById('new-phone').value.trim(),
         birth: document.getElementById('new-birth').value,
         notes: document.getElementById('new-notes').value.trim(),
+        role: 'patient',
         status: 'Ativo'
       };
       if (supabaseClient) {
+        if (tempPassword) {
+          // Usa um client isolado sem persistir sessão para não deslogar o admin
+          const tempClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: { persistSession: false, autoRefreshToken: false }
+          });
+          const { data: authData, error: authErr } = await tempClient.auth.signUp({
+            email: newP.email,
+            password: tempPassword,
+            options: { data: { role: 'patient', name: newP.name } }
+          });
+          if (authErr) {
+            showToast('Erro ao criar login do paciente no Supabase Auth: ' + authErr.message);
+            return;
+          }
+          if (authData?.user?.id) newP.id = authData.user.id;
+        }
         const { data, error } = await supabaseClient.from('psigestao_users').insert([newP]).select().single();
         if (error) { showToast('Erro ao salvar no Supabase: ' + error.message); return; }
         if (data?.id) newP.id = data.id;
@@ -1091,7 +1202,7 @@
       e.target.reset();
       switchTab('tab-pacientes');
       selectPatient(newP.id);
-      showToast('Paciente cadastrado! Perfil aberto.');
+      showToast(tempPassword ? 'Paciente cadastrado e login criado no Supabase Auth!' : 'Paciente cadastrado! Perfil aberto.');
     });
 
     // Editar Paciente
@@ -1510,14 +1621,57 @@
       window.location.href = 'index.html';
     });
 
-    // Inicialização
-    renderPatients();
-    renderFutureSessions();
-    renderHistorySessions();
-    applyFinancePreset('current_month');
-    syncProfilePreview();
-    updateSidebarUserGreeting();
-    loadProfileFromSupabase();
+    // Inicialização protegida por Supabase Auth
+    function unlockAdminPanel() {
+      document.body.classList.remove('auth-locked');
+      document.getElementById('auth-gate').classList.add('hidden');
+      renderPatients();
+      renderFutureSessions();
+      renderHistorySessions();
+      applyFinancePreset('current_month');
+      syncProfilePreview();
+      updateSidebarUserGreeting();
+      loadProfileFromSupabase();
+    }
+
+    async function checkAdminSession() {
+      if (!supabaseClient) {
+        const errEl = document.getElementById('auth-error');
+        errEl.textContent = 'Supabase não configurado neste arquivo.';
+        errEl.style.display = 'block';
+        return;
+      }
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session && session.user) {
+        unlockAdminPanel();
+      }
+    }
+
+    document.getElementById('form-admin-login').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('admin-login-email').value.trim();
+      const password = document.getElementById('admin-login-password').value;
+      const errEl = document.getElementById('auth-error');
+      const btn = document.getElementById('btn-admin-login');
+      errEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Entrando...';
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        localStorage.setItem('psigestao_user_name', data.user?.user_metadata?.name || 'Larissa Santos');
+        localStorage.setItem('psigestao_user_role', data.user?.user_metadata?.role || 'admin');
+        unlockAdminPanel();
+      } catch (err) {
+        errEl.textContent = 'E-mail ou senha inválidos.';
+        errEl.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar no Painel';
+      }
+    });
+
+    checkAdminSession();
   </script>
 </body>
 </html>

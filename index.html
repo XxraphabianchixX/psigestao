@@ -542,19 +542,26 @@
       const email = document.getElementById('login-email').value.trim();
       const password = document.getElementById('login-password').value;
 
-      // Redirecionamento direto para o painel admin
-      if (email.toLowerCase() === 'admin@larissasantos.psi.br') {
-        localStorage.setItem('psigestao_user_name', 'Larissa Santos');
-        localStorage.setItem('psigestao_user_role', 'admin');
-        window.location.href = 'admin.html';
+      if (!supabaseClient) {
+        alert('Serviço de autenticação indisponível no momento.');
         return;
       }
 
-      // Para pacientes (requer Supabase conectado):
-      // const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      // if (error) { alert('E-mail ou senha inválidos.'); return; }
-      // window.location.href = 'paciente.html';
-      alert('Acesso de paciente: conecte as chaves do Supabase para validar o login.');
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error || !data?.user) {
+        alert('E-mail ou senha inválidos.');
+        return;
+      }
+
+      const role = data.user.user_metadata?.role || (email.toLowerCase() === 'admin@larissasantos.psi.br' ? 'admin' : 'patient');
+      localStorage.setItem('psigestao_user_name', data.user.user_metadata?.name || email.split('@')[0]);
+      localStorage.setItem('psigestao_user_role', role);
+
+      if (role === 'admin' || email.toLowerCase() === 'admin@larissasantos.psi.br') {
+        window.location.href = 'admin.html';
+      } else {
+        window.location.href = 'paciente.html';
+      }
     }
 
     document.querySelectorAll('.modal-backdrop').forEach(bg => {
