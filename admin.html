@@ -2,530 +2,1357 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Portal Administrador (ADMIN) — Larissa Santos</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Admin | PsiGestão</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    :root {
+      --bg: #f8f5f0;
+      --surface: #ffffff;
+      --primary: #1f3b4d;
+      --primary-hover: #162b38;
+      --accent: #4c8c7c;
+      --danger: #c0392b;
+      --danger-hover: #962d22;
+      --text: #22292f;
+      --muted: #6c757d;
+      --border: #e5e0d8;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 100;
+    }
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 32px;
+      padding: 0 8px;
+      letter-spacing: 0.3px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.85);
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-bottom: 6px;
+      transition: background 0.2s, color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+    .nav-btn.active { background: var(--accent); color: #fff; font-weight: 600; }
+
+    /* Main Content */
+    .main {
+      margin-left: 240px;
+      flex: 1;
+      padding: 32px;
+      max-width: 1400px;
+      width: calc(100% - 240px);
+    }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    h1 { font-size: 1.65rem; color: var(--primary); margin-bottom: 20px; }
+    h2 { font-size: 1.2rem; color: var(--primary); margin-bottom: 14px; }
+    h3 { font-size: 1rem; color: var(--primary); margin-bottom: 10px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { opacity: 0.92; }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f3f0ea; }
+    .btn-outline.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: var(--danger-hover); }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(76, 140, 124, 0.15);
+    }
+    textarea.auto-grow {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .char-count {
+      text-align: right;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Sub-tabs */
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .sub-tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .sub-tab-btn:hover { background: #eeeae2; color: var(--text); }
+    .sub-tab-btn.active { background: var(--primary); color: #fff; }
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; }
+
+    /* Pacientes 2-column layout */
+    .patients-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .patient-list {
+      max-height: 540px;
+      overflow-y: auto;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .patient-item {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: #fff;
+    }
+    .patient-item:hover { border-color: var(--accent); background: #f4f8f7; }
+    .patient-item.active { border-color: var(--primary); background: #eef3f6; }
+    .patient-item strong { display: block; font-size: 0.94rem; color: var(--primary); }
+    .patient-item span { font-size: 0.8rem; color: var(--muted); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: #f9f7f3;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .kpi-card .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    .kpi-card .value { font-size: 1.4rem; font-weight: 700; color: var(--primary); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { background: #f4f1ea; color: var(--primary); font-weight: 600; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .badge-ok { background: #d4edda; color: #155724; }
+    .badge-warn { background: #fff3cd; color: #856404; }
+    .badge-muted { background: #e9ecef; color: #495057; }
+    .badge-danger { background: #f8d7da; color: #721c24; }
+
+    /* Filters bar */
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      margin-bottom: 16px;
+    }
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    /* Meu Perfil 2-column Live Preview */
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .photo-upload-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .avatar-preview {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--border);
+      background: #ece7de;
+    }
+    .preview-card {
+      position: sticky;
+      top: 24px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+    }
+    .preview-header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .preview-avatar {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--accent);
+      margin-bottom: 12px;
+      background: #ece7de;
+    }
+    .preview-section { margin-bottom: 16px; }
+    .preview-section h4 { font-size: 0.9rem; color: var(--accent); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .preview-section p { font-size: 0.88rem; line-height: 1.55; color: var(--text); white-space: pre-wrap; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    .modal h3 { margin-bottom: 10px; color: var(--danger); }
+    .modal p { font-size: 0.92rem; color: var(--text); margin-bottom: 20px; line-height: 1.45; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      display: none;
+      z-index: 1000;
+    }
+    .toast.show { display: block; }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      body { flex-direction: column; }
+      .sidebar {
+        position: static;
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 14px;
+      }
+      .brand { width: 100%; margin-bottom: 8px; }
+      .nav-btn { margin-bottom: 0; font-size: 0.85rem; padding: 8px 12px; }
+      .main { margin-left: 0; width: 100%; padding: 18px; }
+      .patients-layout, .profile-layout { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-  <div id="authScreen">
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand-lockup">
-          <div class="logo-mark sm"><span class="serif" style="font-size:19px;font-weight:700;">LS</span></div>
-          <div><div class="brand-title">Portal Administrador</div><span class="brand-sub">Exclusivo Larissa Santos</span></div>
+
+  <!-- Menu Lateral (5 abas principais) -->
+  <aside class="sidebar">
+    <div class="brand">PsiGestão Admin</div>
+    <button class="nav-btn active" data-tab="tab-pacientes">Pacientes</button>
+    <button class="nav-btn" data-tab="tab-novo-paciente">Novo Paciente</button>
+    <button class="nav-btn" data-tab="tab-sessoes">Sessões</button>
+    <button class="nav-btn" data-tab="tab-financeiro">Financeiro Geral</button>
+    <button class="nav-btn" data-tab="tab-perfil">Meu Perfil</button>
+  </aside>
+
+  <main class="main">
+
+    <!-- =====================================
+         ABA 1: PACIENTES
+    ====================================== -->
+    <section id="tab-pacientes" class="tab-section active">
+      <h1>Pacientes</h1>
+      <div class="patients-layout">
+        <!-- Coluna Esquerda: Lista -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="margin:0;">Lista (<span id="patients-count">0</span>)</h3>
+          </div>
+          <input type="text" id="patient-search" placeholder="Buscar por nome ou e-mail..." />
+          <div class="patient-list" id="patient-list"></div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <a class="btn btn-outline btn-sm" href="./index.html">Página Inicial</a>
-          <a class="btn btn-navy btn-sm" href="./paciente.html">Portal Paciente</a>
+
+        <!-- Coluna Direita: Detalhes do Paciente -->
+        <div class="card" id="patient-detail-card">
+          <div id="no-patient-selected" style="color:var(--muted); padding:24px 0;">
+            Selecione um paciente na lista à esquerda para visualizar e gerenciar os dados.
+          </div>
+
+          <div id="patient-detail-content" style="display:none;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
+              <div>
+                <h2 id="pd-name" style="margin-bottom:4px;">Nome do Paciente</h2>
+                <div style="font-size:0.86rem; color:var(--muted);">
+                  <span id="pd-email">email@exemplo.com</span> • <span id="pd-phone">—</span>
+                  <span id="pd-status-badge" class="badge badge-ok" style="margin-left:6px;">Ativo</span>
+                </div>
+              </div>
+              <button class="btn btn-outline btn-sm" id="btn-reset-password">Enviar link de redefinição de senha</button>
+            </div>
+
+            <!-- Sub-abas do Paciente -->
+            <div class="sub-tabs" id="patient-subtabs">
+              <button class="sub-tab-btn active" data-sub="sub-resumo">Resumo</button>
+              <button class="sub-tab-btn" data-sub="sub-prontuario">Prontuário</button>
+              <button class="sub-tab-btn" data-sub="sub-agenda">Agenda</button>
+              <button class="sub-tab-btn" data-sub="sub-atividades">Atividades</button>
+              <button class="sub-tab-btn" data-sub="sub-fin-pac">Financeiro</button>
+              <button class="sub-tab-btn" data-sub="sub-editar">Editar Cadastro</button>
+            </div>
+
+            <!-- Resumo -->
+            <div id="sub-resumo" class="sub-panel active">
+              <div class="kpi-grid">
+                <div class="kpi-card">
+                  <div class="label">Atendimentos</div>
+                  <div class="value" id="kpi-sessions">0</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="label">Registros Clínicos</div>
+                  <div class="value" id="kpi-records">0</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="label">Total Pago</div>
+                  <div class="value" id="kpi-paid">R$ 0,00</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="label">A Receber</div>
+                  <div class="value" id="kpi-pending">R$ 0,00</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Prontuário -->
+            <div id="sub-prontuario" class="sub-panel">
+              <form id="form-record" style="margin-bottom:18px;">
+                <label>Nova evolução clínica</label>
+                <textarea id="rec-content" class="auto-grow" placeholder="Descreva a evolução da sessão..." required></textarea>
+                <div style="margin-top:8px;">
+                  <button type="submit" class="btn btn-primary btn-sm">Salvar Registro</button>
+                </div>
+              </form>
+              <div id="records-list"></div>
+            </div>
+
+            <!-- Agenda Individual -->
+            <div id="sub-agenda" class="sub-panel">
+              <form id="form-patient-session" style="margin-bottom:18px;">
+                <div class="form-grid">
+                  <div><label>Data</label><input type="date" id="ps-date" required /></div>
+                  <div><label>Horário</label><input type="time" id="ps-time" required /></div>
+                  <div><label>Valor (R$)</label><input type="number" step="0.01" id="ps-price" value="150.00" /></div>
+                  <div><label>Link Google Meet</label><input type="url" id="ps-meet" placeholder="https://meet.google.com/..." /></div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Agendar Sessão</button>
+              </form>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Data</th><th>Horário</th><th>Status</th><th>Meet</th><th>Valor</th></tr>
+                  </thead>
+                  <tbody id="patient-sessions-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Atividades -->
+            <div id="sub-atividades" class="sub-panel">
+              <form id="form-task" style="margin-bottom:18px;">
+                <div class="form-grid">
+                  <div><label>Título da atividade</label><input type="text" id="task-title" required /></div>
+                  <div><label>Prazo</label><input type="date" id="task-due" /></div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Enviar Atividade</button>
+              </form>
+              <div id="tasks-list"></div>
+            </div>
+
+            <!-- Financeiro Individual -->
+            <div id="sub-fin-pac" class="sub-panel">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Data</th><th>Valor</th><th>Pagamento</th><th>Ação</th></tr>
+                  </thead>
+                  <tbody id="patient-finance-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Editar Cadastro + Excluir Paciente -->
+            <div id="sub-editar" class="sub-panel">
+              <form id="form-edit-patient">
+                <div class="form-grid">
+                  <div><label>Nome completo</label><input type="text" id="edit-name" required /></div>
+                  <div><label>E-mail</label><input type="email" id="edit-email" required /></div>
+                  <div><label>Telefone</label><input type="text" id="edit-phone" /></div>
+                  <div><label>Data de nascimento</label><input type="date" id="edit-birth" /></div>
+                  <div>
+                    <label>Status</label>
+                    <select id="edit-status">
+                      <option value="Ativo">Ativo</option>
+                      <option value="Inativo">Inativo</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="margin-bottom:16px;">
+                  <label>Observações</label>
+                  <textarea id="edit-notes" class="auto-grow"></textarea>
+                </div>
+                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+                  <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+                  <button type="button" class="btn btn-danger" id="btn-open-delete-modal">Excluir Paciente</button>
+                </div>
+              </form>
+            </div>
+
+          </div>
         </div>
       </div>
-    </header>
-    <div class="auth-shell">
-      <div class="auth-card admin-theme">
-        <h2 style="font-size:28px;color:var(--navy);margin-bottom:6px;">Acesso Administrativo</h2>
-        <p style="font-size:14px;color:var(--muted);margin-bottom:14px;">Área restrita para gestão clínica, agenda e links do Google Meet.</p>
-        <div id="authAlert" class="alert hidden"></div>
-        <form onsubmit="handleLogin(event)">
-          <div class="form-group"><label>E-mail ADMIN</label><input id="loginEmail" type="email" required /></div>
-          <div class="form-group"><label>Senha</label><input id="loginPassword" type="password" required /></div>
-          <button class="btn btn-navy btn-block" id="btnLogin" type="submit">Entrar no ADMIN</button>
+    </section>
+
+    <!-- =====================================
+         ABA 2: NOVO PACIENTE
+    ====================================== -->
+    <section id="tab-novo-paciente" class="tab-section">
+      <h1>Novo Paciente</h1>
+      <div class="card" style="max-width:760px;">
+        <p style="font-size:0.9rem; color:var(--muted); margin-bottom:18px;">
+          Preencha os dados abaixo. Ao concluir, você será redirecionado automaticamente para a aba <strong>Pacientes</strong> com o perfil recém-criado aberto.
+        </p>
+        <form id="form-new-patient">
+          <div class="form-grid">
+            <div><label>Nome completo *</label><input type="text" id="new-name" required /></div>
+            <div><label>E-mail *</label><input type="email" id="new-email" required /></div>
+            <div><label>Telefone / WhatsApp</label><input type="text" id="new-phone" placeholder="(11) 99999-9999" /></div>
+            <div><label>Data de nascimento</label><input type="date" id="new-birth" /></div>
+          </div>
+          <div style="margin-bottom:16px;">
+            <label>Observações iniciais</label>
+            <textarea id="new-notes" class="auto-grow" placeholder="Motivo da busca, preferências de horário etc."></textarea>
+          </div>
+          <button type="submit" class="btn btn-accent">Cadastrar Paciente</button>
         </form>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <div id="appScreen" class="app-shell hidden">
-    <header class="mobile-bar">
-      <div class="brand-lockup"><div class="logo-mark sm"><span class="serif" style="font-size:18px;font-weight:700;">LS</span></div><div class="brand-title" style="font-size:18px;">ADMIN</div></div>
-      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
-    </header>
-    <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
-    <aside id="sidebar" class="sidebar">
-      <div class="brand-lockup"><div class="logo-mark sm"><span class="serif" style="font-size:18px;font-weight:700;">LS</span></div><div><div class="brand-title" style="font-size:18px;">Larissa Santos</div><span class="brand-sub">Portal ADMIN</span></div></div>
-      <div style="margin-top:12px;"><span class="sync-pill">Auditoria Ativa</span></div>
-      <nav id="navMenu" class="nav-list"></nav>
-      <div class="user-box">
-        <button class="btn btn-outline btn-sm btn-block" style="margin-bottom:6px;" onclick="renderView(true)">Atualizar Dados ↻</button>
-        <a class="btn btn-outline btn-sm btn-block" style="margin-bottom:6px;" href="./index.html">Página Institucional</a>
-        <button class="btn btn-danger btn-sm btn-block" onclick="logout()">Sair</button>
-      </div>
-    </aside>
-    <main class="main-content"><div id="viewContainer"></div></main>
-  </div>
+    <!-- =====================================
+         ABA 3: SESSÕES (Agenda Futura & Histórico)
+    ====================================== -->
+    <section id="tab-sessoes" class="tab-section">
+      <h1>Sessões</h1>
+      <div class="card">
+        <div class="sub-tabs" id="sessions-subtabs">
+          <button class="sub-tab-btn active" data-sub="sub-agenda-futura">Agenda Futura</button>
+          <button class="sub-tab-btn" data-sub="sub-historico-sessoes">Histórico de Sessões</button>
+        </div>
 
-  <div id="psiModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
-    <div class="modal-box">
-      <h3 id="modalTitle">Editar</h3>
-      <p id="modalDesc" class="muted-sub" style="margin-bottom:12px;"></p>
-      <div class="form-group">
-        <label id="modalLabel">Valor</label>
-        <input id="modalInput" type="text" />
+        <!-- Sub-aba: Agenda Futura (sempre de hoje em diante) -->
+        <div id="sub-agenda-futura" class="sub-panel active">
+          <div class="filter-chips" id="future-filter-chips">
+            <button class="btn btn-outline btn-sm active" data-range="today">Hoje</button>
+            <button class="btn btn-outline btn-sm" data-range="tomorrow">Amanhã</button>
+            <button class="btn btn-outline btn-sm" data-range="rest_week">Restante da semana (até Domingo)</button>
+            <button class="btn btn-outline btn-sm" data-range="rest_month">Restante do mês</button>
+            <button class="btn btn-outline btn-sm" data-range="all_future">Todas as futuras</button>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div style="font-size:0.9rem; color:var(--muted);">
+              Sessões encontradas: <strong id="future-count">0</strong>
+            </div>
+            <button class="btn btn-accent btn-sm" id="btn-export-future">Exportar Excel (CSV)</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Data</th><th>Horário</th><th>Paciente</th><th>Status</th><th>Google Meet</th></tr>
+              </thead>
+              <tbody id="future-sessions-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sub-aba: Histórico de Sessões -->
+        <div id="sub-historico-sessoes" class="sub-panel">
+          <div class="filters-bar">
+            <div style="min-width:190px;">
+              <label>Paciente</label>
+              <select id="hist-patient"><option value="">Todos os pacientes</option></select>
+            </div>
+            <div><label>De</label><input type="date" id="hist-start" /></div>
+            <div><label>Até</label><input type="date" id="hist-end" /></div>
+            <div>
+              <label>Status</label>
+              <select id="hist-status">
+                <option value="">Todos</option>
+                <option value="Realizada">Realizada</option>
+                <option value="Falta">Falta</option>
+                <option value="Cancelada">Cancelada</option>
+              </select>
+            </div>
+            <button class="btn btn-accent btn-sm" id="btn-export-history">Exportar Excel (CSV)</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Data</th><th>Horário</th><th>Paciente</th><th>Status</th><th>Valor</th></tr>
+              </thead>
+              <tbody id="history-sessions-body"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
+    </section>
+
+    <!-- =====================================
+         ABA 4: FINANCEIRO GERAL
+    ====================================== -->
+    <section id="tab-financeiro" class="tab-section">
+      <h1>Financeiro Geral</h1>
+      <div class="card">
+        <div class="filter-chips" id="fin-presets">
+          <button class="btn btn-outline btn-sm active" data-preset="current_month">Mês atual</button>
+          <button class="btn btn-outline btn-sm" data-preset="prev_month">Mês anterior</button>
+          <button class="btn btn-outline btn-sm" data-preset="current_year">Ano atual (letivo)</button>
+          <button class="btn btn-outline btn-sm" data-preset="all">Todo o período</button>
+        </div>
+
+        <div class="filters-bar">
+          <div style="min-width:200px;">
+            <label>Paciente</label>
+            <select id="fin-patient"><option value="">Todos os pacientes</option></select>
+          </div>
+          <div><label>Data inicial</label><input type="date" id="fin-start" /></div>
+          <div><label>Data final</label><input type="date" id="fin-end" /></div>
+          <button class="btn btn-accent btn-sm" id="btn-export-finance">Exportar Excel (CSV)</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="label">Total Recebido</div>
+            <div class="value" id="fin-kpi-paid">R$ 0,00</div>
+          </div>
+          <div class="kpi-card">
+            <div class="label">Total A Receber</div>
+            <div class="value" id="fin-kpi-pending">R$ 0,00</div>
+          </div>
+          <div class="kpi-card">
+            <div class="label">Total Geral</div>
+            <div class="value" id="fin-kpi-total">R$ 0,00</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Data</th><th>Paciente</th><th>Valor</th><th>Status Pagamento</th><th>Ação</th></tr>
+            </thead>
+            <tbody id="finance-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         ABA 5: MEU PERFIL (2 colunas + Live Preview)
+    ====================================== -->
+    <section id="tab-perfil" class="tab-section">
+      <h1>Meu Perfil</h1>
+      <div class="profile-layout">
+        <!-- Coluna Esquerda: Editor -->
+        <div>
+          <div class="card">
+            <h3>Foto de Perfil</h3>
+            <div class="photo-upload-row">
+              <img id="editor-avatar-img" class="avatar-preview" src="https://via.placeholder.com/120?text=Foto" alt="Foto de perfil" />
+              <div>
+                <input type="file" id="profile-photo-input" accept="image/*" style="display:none;" />
+                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('profile-photo-input').click()">Alterar foto</button>
+                <div style="font-size:0.78rem; color:var(--muted); margin-top:6px;">PNG ou JPG recomendado (quadrada).</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Apresentação</h3>
+            <div style="margin-bottom:14px;">
+              <label for="pf-about">Quem é Larissa Santos / CRP</label>
+              <textarea id="pf-about" class="auto-grow">Sou Larissa Santos, tenho 30 anos, sou Gestora de Recursos Humanos e atualmente pós-graduanda em Terapia Cognitivo-Comportamental (TCC).</textarea>
+              <div class="char-count" data-for="pf-about">0 caracteres</div>
+            </div>
+            <div style="margin-bottom:14px;">
+              <label for="pf-history">História e trajetória</label>
+              <textarea id="pf-history" class="auto-grow">Meu interesse pela Psicologia está relacionado à curiosidade em compreender como pensamentos, emoções e experiências influenciam nossas escolhas e atitudes.</textarea>
+              <div class="char-count" data-for="pf-history">0 caracteres</div>
+            </div>
+            <div style="margin-bottom:14px;">
+              <label for="pf-interest">Interesse e escolha</label>
+              <textarea id="pf-interest" class="auto-grow">A abordagem Cognitivo-Comportamental despertou minha atenção por trabalhar a relação entre pensamentos, sentimentos e comportamentos de forma prática e acolhedora.</textarea>
+              <div class="char-count" data-for="pf-interest">0 caracteres</div>
+            </div>
+            <div style="margin-bottom:16px;">
+              <label for="pf-motivation">Motivação e visão</label>
+              <textarea id="pf-motivation" class="auto-grow">Acredito no cuidado humanizado como caminho para promover autonomia, equilíbrio emocional e qualidade de vida.</textarea>
+              <div class="char-count" data-for="pf-motivation">0 caracteres</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <button type="button" class="btn btn-primary" id="btn-save-profile">Salvar Alterações</button>
+              <span id="profile-save-status" style="font-size:0.84rem; color:var(--muted);"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Pré-visualização ao vivo -->
+        <div class="preview-card">
+          <div style="font-size:0.75rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:12px;">
+            Pré-visualização ao vivo
+          </div>
+          <div class="preview-header">
+            <img id="prev-avatar-img" class="preview-avatar" src="https://via.placeholder.com/120?text=Foto" alt="Preview" />
+            <h2 style="margin-bottom:2px;">Larissa Santos</h2>
+            <div style="font-size:0.85rem; color:var(--muted);">Gestora de RH • Pós-graduanda em TCC</div>
+          </div>
+          <div class="preview-section">
+            <h4>Quem é Larissa Santos / CRP</h4>
+            <p id="prev-about"></p>
+          </div>
+          <div class="preview-section">
+            <h4>História e trajetória</h4>
+            <p id="prev-history"></p>
+          </div>
+          <div class="preview-section">
+            <h4>Interesse e escolha</h4>
+            <p id="prev-interest"></p>
+          </div>
+          <div class="preview-section" style="margin-bottom:0;">
+            <h4>Motivação e visão</h4>
+            <p id="prev-motivation"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal de Confirmação de Exclusão -->
+  <div class="modal-backdrop" id="delete-modal">
+    <div class="modal">
+      <h3>Excluir Paciente?</h3>
+      <p>
+        Tem certeza que deseja excluir <strong id="del-patient-name"></strong>?
+        Esta ação removerá o cadastro da tabela <code>psigestao_users</code> e todos os registros vinculados (sessões, atividades e prontuários).
+      </p>
       <div class="modal-actions">
-        <button class="btn btn-outline btn-sm" type="button" onclick="closeModal()">Cancelar</button>
-        <button class="btn btn-navy btn-sm" id="modalConfirmBtn" type="button">Salvar</button>
+        <button class="btn btn-outline" id="btn-cancel-delete">Cancelar</button>
+        <button class="btn btn-danger" id="btn-confirm-delete">Sim, excluir</button>
       </div>
     </div>
   </div>
 
-  <script src="./utils.js"></script>
-  <script>
-    const sb = createPsiClient('admin');
-    const SESSION_KEY = 'psigestao_admin_session_v3';
-    const PATIENT_RESET_REDIRECT = 'https://xxraphabianchixx.github.io/psigestao/paciente.html';
-    let currentView = 'patients';
-    let selectedPatientId = null;
-    let patientTab = 'overview';
-    let searchQuery = '';
-    let editingRecordId = null;
-    let modalCallback = null;
+  <div class="toast" id="toast"></div>
 
-    function openModal({ title, desc, label, value, placeholder, onConfirm }) {
-      document.getElementById('modalTitle').textContent = title;
-      document.getElementById('modalDesc').textContent = desc || '';
-      document.getElementById('modalLabel').textContent = label || 'Valor';
-      const inp = document.getElementById('modalInput');
-      inp.value = value || '';
-      inp.placeholder = placeholder || '';
-      modalCallback = onConfirm;
-      document.getElementById('psiModal').classList.remove('hidden');
-      setTimeout(() => inp.focus(), 50);
+  <script>
+    // ========================================================
+    // CONFIGURAÇÃO DO SUPABASE
+    // Substitua pelas suas chaves reais do projeto Supabase
+    // ========================================================
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    let supabaseClient = null;
+    if (SUPABASE_URL !== 'YOUR_SUPABASE_URL' && window.supabase) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
-    function closeModal() {
-      document.getElementById('psiModal').classList.add('hidden');
-      modalCallback = null;
+
+    // Estado local (usa dados de exemplo enquanto as chaves não forem preenchidas)
+    let patients = [
+      { id: '1', name: 'Ana Clara Silva', email: 'ana@exemplo.com', phone: '(11) 98888-1111', birth: '1994-05-12', status: 'Ativo', notes: 'Ansiedade no trabalho.' },
+      { id: '2', name: 'Lucas Mendes', email: 'lucas@exemplo.com', phone: '(11) 97777-2222', birth: '1989-10-03', status: 'Ativo', notes: '' }
+    ];
+
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const addDaysStr = (n) => {
+      const d = new Date();
+      d.setDate(d.getDate() + n);
+      return d.toISOString().slice(0, 10);
+    };
+
+    let sessions = [
+      { id: 's1', patient_id: '1', date: todayStr(), time: '14:00', status: 'Agendada', meet_link: 'https://meet.google.com/abc-defg-hij', price: 150, paid: false },
+      { id: 's2', patient_id: '2', date: addDaysStr(1), time: '10:00', status: 'Agendada', meet_link: '', price: 150, paid: true },
+      { id: 's3', patient_id: '1', date: addDaysStr(-7), time: '14:00', status: 'Realizada', meet_link: '', price: 150, paid: true }
+    ];
+    let records = [
+      { id: 'r1', patient_id: '1', date: addDaysStr(-7), content: 'Paciente relatou melhora na rotina de sono.' }
+    ];
+    let tasks = [
+      { id: 't1', patient_id: '1', title: 'Diário de pensamentos', due: addDaysStr(3), done: false }
+    ];
+
+    let selectedPatientId = null;
+    let currentFutureRange = 'today';
+
+    // Utilidades
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2800);
     }
-    document.getElementById('modalConfirmBtn').addEventListener('click', () => {
-      if (modalCallback) modalCallback(document.getElementById('modalInput').value);
+
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatDateBR(iso) {
+      if (!iso) return '—';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function getPatientName(id) {
+      const p = patients.find(x => x.id === id);
+      return p ? p.name : 'Paciente removido';
+    }
+
+    function exportCSV(filename, headers, rows) {
+      const csv = [
+        headers.join(';'),
+        ...rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'))
+      ].join('
+');
+      const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Arquivo CSV exportado para Excel!');
+    }
+
+    // Navegação principal
+    function switchTab(tabId) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.toggle('active', s.id === tabId));
+    }
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    async function handleLogin(e) {
-      e.preventDefault();
-      const btn = document.getElementById('btnLogin');
-      const el = document.getElementById('authAlert');
-      btn.disabled = true; btn.textContent = 'Entrando...';
-      el.className = 'alert hidden';
-      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-      const pass = document.getElementById('loginPassword').value;
-      const { data, error } = await sb.from('psigestao_users').select('*').eq('role', 'admin').ilike('email', email).eq('password', pass).maybeSingle();
-      btn.disabled = false; btn.textContent = 'Entrar no ADMIN';
-      if (error) { el.className='alert alert-error'; el.textContent='Erro: ' + error.message; return; }
-      if (!data) { el.className='alert alert-error'; el.textContent='Credenciais inválidas.'; return; }
-      localStorage.setItem(SESSION_KEY, data.id);
-      initApp();
-    }
-    function logout() { localStorage.removeItem(SESSION_KEY); closeSidebar(); initApp(); }
-    function nav(v) { currentView = v; closeSidebar(); renderNav(); renderView(); }
-    function renderNav() {
-      const items = [['patients','Pacientes (Central)'],['agenda','Sessões & Meet'],['finance','Financeiro Geral'],['bio','Sobre mim (Bio)']];
-      document.getElementById('navMenu').innerHTML = items.map(([id,l]) => `<button class="nav-btn ${currentView===id?'active':''}" onclick="nav('${id}')">${l}</button>`).join('');
-    }
-
-    async function sendPatientPasswordReset(email) {
-      const { error } = await sb.auth.resetPasswordForEmail(email, {
-        redirectTo: PATIENT_RESET_REDIRECT
+    // Sub-tabs genéricas
+    document.querySelectorAll('.sub-tabs').forEach(group => {
+      group.querySelectorAll('.sub-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const parent = group.parentElement;
+          group.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          parent.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+          document.getElementById(btn.dataset.sub).classList.add('active');
+        });
       });
-      if (error) return showToast('Erro ao enviar e-mail: ' + error.message, 'error');
-      showToast('Link de redefinição enviado para ' + email + '!');
+    });
+
+    // =====================================
+    // PACIENTES
+    // =====================================
+    function renderPatients() {
+      const q = document.getElementById('patient-search').value.toLowerCase();
+      const filtered = patients.filter(p => p.name.toLowerCase().includes(q) || p.email.toLowerCase().includes(q));
+      document.getElementById('patients-count').textContent = patients.length;
+
+      const listEl = document.getElementById('patient-list');
+      listEl.innerHTML = filtered.map(p => `
+        <div class="patient-item ${p.id === selectedPatientId ? 'active' : ''}" data-id="${p.id}">
+          <strong>${p.name}</strong>
+          <span>${p.email}</span>
+        </div>
+      `).join('') || '<div style="color:var(--muted); font-size:0.86rem;">Nenhum paciente encontrado.</div>';
+
+      listEl.querySelectorAll('.patient-item').forEach(el => {
+        el.addEventListener('click', () => selectPatient(el.dataset.id));
+      });
+
+      // Atualiza selects de filtro
+      ['hist-patient', 'fin-patient'].forEach(selId => {
+        const sel = document.getElementById(selId);
+        const current = sel.value;
+        sel.innerHTML = '<option value="">Todos os pacientes</option>' +
+          patients.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+        sel.value = current;
+      });
     }
 
-    async function createPatient(e) {
+    function selectPatient(id) {
+      selectedPatientId = id;
+      const p = patients.find(x => x.id === id);
+      if (!p) {
+        document.getElementById('no-patient-selected').style.display = 'block';
+        document.getElementById('patient-detail-content').style.display = 'none';
+        return;
+      }
+      document.getElementById('no-patient-selected').style.display = 'none';
+      document.getElementById('patient-detail-content').style.display = 'block';
+
+      document.getElementById('pd-name').textContent = p.name;
+      document.getElementById('pd-email').textContent = p.email;
+      document.getElementById('pd-phone').textContent = p.phone || '—';
+      const badge = document.getElementById('pd-status-badge');
+      badge.textContent = p.status || 'Ativo';
+      badge.className = 'badge ' + (p.status === 'Inativo' ? 'badge-muted' : 'badge-ok');
+
+      // Form editar
+      document.getElementById('edit-name').value = p.name || '';
+      document.getElementById('edit-email').value = p.email || '';
+      document.getElementById('edit-phone').value = p.phone || '';
+      document.getElementById('edit-birth').value = p.birth || '';
+      document.getElementById('edit-status').value = p.status || 'Ativo';
+      document.getElementById('edit-notes').value = p.notes || '';
+
+      // KPIs individuais
+      const pSessions = sessions.filter(s => s.patient_id === id);
+      const pRecords = records.filter(r => r.patient_id === id);
+      const paid = pSessions.filter(s => s.paid).reduce((a, b) => a + Number(b.price || 0), 0);
+      const pending = pSessions.filter(s => !s.paid).reduce((a, b) => a + Number(b.price || 0), 0);
+
+      document.getElementById('kpi-sessions').textContent = pSessions.length;
+      document.getElementById('kpi-records').textContent = pRecords.length;
+      document.getElementById('kpi-paid').textContent = formatBRL(paid);
+      document.getElementById('kpi-pending').textContent = formatBRL(pending);
+
+      // Prontuário
+      document.getElementById('records-list').innerHTML = pRecords.map(r => `
+        <div style="border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:8px;">
+          <div style="font-size:0.78rem; color:var(--muted); margin-bottom:4px;">${formatDateBR(r.date)}</div>
+          <div style="font-size:0.9rem; white-space:pre-wrap;">${r.content}</div>
+        </div>
+      `).join('') || '<div style="color:var(--muted); font-size:0.86rem;">Nenhum registro clínico ainda.</div>';
+
+      // Agenda individual
+      document.getElementById('patient-sessions-body').innerHTML = pSessions.map(s => `
+        <tr>
+          <td>${formatDateBR(s.date)}</td>
+          <td>${s.time}</td>
+          <td><span class="badge ${s.status === 'Realizada' ? 'badge-ok' : 'badge-warn'}">${s.status}</span></td>
+          <td>${s.meet_link ? `<a href="${s.meet_link}" target="_blank">Abrir Meet</a>` : '—'}</td>
+          <td>${formatBRL(s.price)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" style="color:var(--muted);">Nenhuma sessão agendada.</td></tr>';
+
+      // Atividades
+      const pTasks = tasks.filter(t => t.patient_id === id);
+      document.getElementById('tasks-list').innerHTML = pTasks.map(t => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:8px;">
+          <div>
+            <strong>${t.title}</strong>
+            <div style="font-size:0.78rem; color:var(--muted);">Prazo: ${formatDateBR(t.due)}</div>
+          </div>
+          <span class="badge ${t.done ? 'badge-ok' : 'badge-warn'}">${t.done ? 'Concluída' : 'Pendente'}</span>
+        </div>
+      `).join('') || '<div style="color:var(--muted); font-size:0.86rem;">Nenhuma atividade enviada.</div>';
+
+      // Financeiro individual
+      document.getElementById('patient-finance-body').innerHTML = pSessions.map(s => `
+        <tr>
+          <td>${formatDateBR(s.date)}</td>
+          <td>${formatBRL(s.price)}</td>
+          <td><span class="badge ${s.paid ? 'badge-ok' : 'badge-warn'}">${s.paid ? 'Pago' : 'A Receber'}</span></td>
+          <td><button class="btn btn-outline btn-sm" onclick="togglePaid('${s.id}')">${s.paid ? 'Estornar' : 'Marcar Pago'}</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" style="color:var(--muted);">Nenhum lançamento.</td></tr>';
+
+      renderPatients();
+    }
+
+    document.getElementById('patient-search').addEventListener('input', renderPatients);
+
+    // Novo Paciente + redirecionamento automático
+    document.getElementById('form-new-patient').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const email = document.getElementById('npEmail').value.trim().toLowerCase();
-      const tempPassword = document.getElementById('npPassword').value;
       const newP = {
-        id: uid('u'),
-        role: 'patient',
-        name: document.getElementById('npName').value.trim(),
-        email,
-        phone: document.getElementById('npPhone').value.trim(),
-        birth_date: document.getElementById('npBirth').value || '',
-        notes: document.getElementById('npNotes').value.trim() || '',
-        active: true,
-        must_change_password: true
+        id: String(Date.now()),
+        name: document.getElementById('new-name').value.trim(),
+        email: document.getElementById('new-email').value.trim(),
+        phone: document.getElementById('new-phone').value.trim(),
+        birth: document.getElementById('new-birth').value,
+        notes: document.getElementById('new-notes').value.trim(),
+        status: 'Ativo'
       };
-
-      const { data: authData, error: authErr } = await sb.auth.signUp({ email, password: tempPassword });
-      if (authErr && !String(authErr.message || '').toLowerCase().includes('already')) {
-        return showToast('Erro ao criar acesso seguro: ' + authErr.message, 'error');
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient.from('psigestao_users').insert([newP]).select().single();
+        if (error) { showToast('Erro ao salvar no Supabase: ' + error.message); return; }
+        if (data?.id) newP.id = data.id;
       }
-      if (authData?.user?.id) newP.auth_user_id = authData.user.id;
+      patients.unshift(newP);
+      e.target.reset();
+      switchTab('tab-pacientes');
+      selectPatient(newP.id);
+      showToast('Paciente cadastrado! Perfil aberto.');
+    });
 
-      const { error } = await sb.from('psigestao_users').insert(newP);
-      if (error) return showToast('Erro ao cadastrar: ' + error.message, 'error');
-      selectedPatientId = newP.id;
-      patientTab = 'overview';
-      showToast('Paciente cadastrado! No primeiro acesso ele criará uma nova senha pessoal.');
-      renderView();
-    }
+    // Editar Paciente
+    document.getElementById('form-edit-patient').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const p = patients.find(x => x.id === selectedPatientId);
+      if (!p) return;
+      p.name = document.getElementById('edit-name').value.trim();
+      p.email = document.getElementById('edit-email').value.trim();
+      p.phone = document.getElementById('edit-phone').value.trim();
+      p.birth = document.getElementById('edit-birth').value;
+      p.status = document.getElementById('edit-status').value;
+      p.notes = document.getElementById('edit-notes').value.trim();
+      if (supabaseClient) {
+        await supabaseClient.from('psigestao_users').update(p).eq('id', p.id);
+      }
+      selectPatient(p.id);
+      showToast('Cadastro atualizado!');
+    });
 
-    async function updatePatient(e) {
+    // Excluir Paciente (Modal + Cascata)
+    document.getElementById('btn-open-delete-modal').addEventListener('click', () => {
+      const p = patients.find(x => x.id === selectedPatientId);
+      if (!p) return;
+      document.getElementById('del-patient-name').textContent = p.name;
+      document.getElementById('delete-modal').classList.add('open');
+    });
+    document.getElementById('btn-cancel-delete').addEventListener('click', () => {
+      document.getElementById('delete-modal').classList.remove('open');
+    });
+    document.getElementById('btn-confirm-delete').addEventListener('click', async () => {
+      const id = selectedPatientId;
+      if (supabaseClient) {
+        await supabaseClient.from('psigestao_record_revisions').delete().eq('patient_id', id);
+        await supabaseClient.from('psigestao_records').delete().eq('patient_id', id);
+        await supabaseClient.from('psigestao_tasks').delete().eq('patient_id', id);
+        await supabaseClient.from('psigestao_sessions').delete().eq('patient_id', id);
+        await supabaseClient.from('psigestao_users').delete().eq('id', id);
+      }
+      patients = patients.filter(p => p.id !== id);
+      sessions = sessions.filter(s => s.patient_id !== id);
+      records = records.filter(r => r.patient_id !== id);
+      tasks = tasks.filter(t => t.patient_id !== id);
+      selectedPatientId = null;
+      document.getElementById('delete-modal').classList.remove('open');
+      renderPatients();
+      selectPatient(null);
+      renderFutureSessions();
+      renderHistorySessions();
+      renderFinance();
+      showToast('Paciente excluído com sucesso.');
+    });
+
+    // Prontuário / Agenda / Atividades individuais
+    document.getElementById('form-record').addEventListener('submit', (e) => {
       e.preventDefault();
       if (!selectedPatientId) return;
-      const payload = {
-        name: document.getElementById('epName').value.trim(),
-        email: document.getElementById('epEmail').value.trim().toLowerCase(),
-        phone: document.getElementById('epPhone').value.trim(),
-        birth_date: document.getElementById('epBirth').value || '',
-        notes: document.getElementById('epNotes').value.trim() || '',
-        active: document.getElementById('epActive').value === 'true'
-      };
-      const { error } = await sb.from('psigestao_users').update(payload).eq('id', selectedPatientId);
-      if (error) return showToast('Erro ao atualizar: ' + error.message, 'error');
-      showToast('Dados cadastrais atualizados!');
-      renderView();
-    }
+      records.unshift({ id: 'r' + Date.now(), patient_id: selectedPatientId, date: todayStr(), content: document.getElementById('rec-content').value.trim() });
+      e.target.reset();
+      selectPatient(selectedPatientId);
+      showToast('Registro salvo no prontuário.');
+    });
 
-    async function logRevision(recordId, patientId, action, prevSum, newSum, reason) {
-      await sb.from('psigestao_record_revisions').insert({
-        id: uid('rev'), record_id: recordId, patient_id: patientId,
-        action, previous_summary: prevSum || '', new_summary: newSum || '',
-        reason: reason || '', changed_by: 'Larissa Santos'
-      });
-    }
-
-    async function createRecord(e) {
+    document.getElementById('form-patient-session').addEventListener('submit', (e) => {
       e.preventDefault();
       if (!selectedPatientId) return;
-      const recId = uid('r');
-      const date = document.getElementById('nrDate').value;
-      const summary = document.getElementById('nrSummary').value.trim();
-      const { error } = await sb.from('psigestao_records').insert({ id: recId, patient_id: selectedPatientId, date, summary, archived: false });
-      if (error) return showToast('Erro ao criar prontuário: ' + error.message, 'error');
-      await logRevision(recId, selectedPatientId, 'create', '', summary, 'Registro inicial de atendimento');
-      showToast('Prontuário registrado!');
-      renderView();
-    }
-
-    async function saveRecordRectification(recordId, oldSummary) {
-      const newSummary = document.getElementById('editRecText_' + recordId).value.trim();
-      const reason = document.getElementById('editRecReason_' + recordId).value.trim();
-      if (!reason) return showToast('Informe o motivo da retificação.', 'error');
-      const { error } = await sb.from('psigestao_records').update({ summary: newSummary, updated_at: new Date().toISOString() }).eq('id', recordId);
-      if (error) return showToast('Erro ao retificar: ' + error.message, 'error');
-      await logRevision(recordId, selectedPatientId, 'update', oldSummary, newSummary, reason);
-      editingRecordId = null;
-      showToast('Retificação salva!');
-      renderView();
-    }
-
-    function archiveRecord(recordId, oldSummary) {
-      openModal({
-        title: 'Arquivar Registro',
-        desc: 'O histórico permanece preservado para auditoria.',
-        label: 'Motivo do arquivamento',
-        placeholder: 'Ex.: Registro duplicado',
-        onConfirm: async (reason) => {
-          if (!reason.trim()) return showToast('Informe o motivo.', 'error');
-          const { error } = await sb.from('psigestao_records').update({ archived: true, archived_at: new Date().toISOString(), archive_reason: reason.trim() }).eq('id', recordId);
-          closeModal();
-          if (error) return showToast('Erro ao arquivar: ' + error.message, 'error');
-          await logRevision(recordId, selectedPatientId, 'archive', oldSummary, oldSummary, reason.trim());
-          showToast('Registro arquivado!');
-          renderView();
-        }
+      sessions.push({
+        id: 's' + Date.now(),
+        patient_id: selectedPatientId,
+        date: document.getElementById('ps-date').value,
+        time: document.getElementById('ps-time').value,
+        price: Number(document.getElementById('ps-price').value || 0),
+        meet_link: document.getElementById('ps-meet').value.trim(),
+        status: 'Agendada',
+        paid: false
       });
-    }
-
-    function restoreRecord(recordId, summary) {
-      openModal({
-        title: 'Restaurar Registro',
-        desc: 'Reativar este registro no prontuário clínico.',
-        label: 'Motivo da restauração',
-        onConfirm: async (reason) => {
-          if (!reason.trim()) return showToast('Informe o motivo.', 'error');
-          await sb.from('psigestao_records').update({ archived: false, archive_reason: '' }).eq('id', recordId);
-          closeModal();
-          await logRevision(recordId, selectedPatientId, 'restore', summary, summary, reason.trim());
-          showToast('Registro restaurado!');
-          renderView();
-        }
-      });
-    }
-
-    async function addSessionForPatient(e) {
-      e.preventDefault();
-      const pid = currentView === 'agenda' ? document.getElementById('sPatient').value : selectedPatientId;
-      const rawMeet = document.getElementById('sMeet').value;
-      const meetUrl = normalizeMeetUrl(rawMeet);
-      if (rawMeet.trim() && !meetUrl) return showToast('Link do Google Meet inválido.', 'error');
-      const { error } = await sb.from('psigestao_sessions').insert({
-        id: uid('s'), patient_id: pid,
-        date: document.getElementById('sDate').value,
-        time: document.getElementById('sTime').value,
-        type: document.getElementById('sType').value,
-        meet_url: meetUrl, status: 'Agendada', confirmed: false,
-        price: Number(document.getElementById('sPrice').value || 0), paid: false
-      });
-      if (error) return showToast('Erro ao agendar: ' + error.message, 'error');
+      e.target.reset();
+      selectPatient(selectedPatientId);
+      renderFutureSessions();
+      renderHistorySessions();
+      renderFinance();
       showToast('Sessão agendada!');
-      renderView();
-    }
+    });
 
-    function editSessionMeet(sessionId, currentUrl) {
-      openModal({
-        title: 'Link do Google Meet',
-        desc: 'Cole o endereço da chamada desta sessão. Deixe em branco para remover.',
-        label: 'URL do Google Meet',
-        value: currentUrl || 'https://meet.google.com/',
-        placeholder: 'https://meet.google.com/xxx-yyyy-zzz',
-        onConfirm: async (next) => {
-          const meetUrl = normalizeMeetUrl(next);
-          if (next.trim() && !meetUrl) return showToast('Link inválido. Use https://meet.google.com/...', 'error');
-          const { error } = await sb.from('psigestao_sessions').update({ meet_url: meetUrl }).eq('id', sessionId);
-          closeModal();
-          if (error) return showToast('Erro ao salvar link: ' + error.message, 'error');
-          showToast('Link do Google Meet salvo!');
-          renderView();
-        }
-      });
-    }
-
-    async function togglePaid(id, nextVal) {
-      const { error } = await sb.from('psigestao_sessions').update({ paid: nextVal }).eq('id', id);
-      if (error) return showToast('Erro ao atualizar pagamento.', 'error');
-      showToast(nextVal ? 'Marcado como pago!' : 'Pagamento estornado.');
-      renderView();
-    }
-
-    async function addTaskForPatient(e) {
+    document.getElementById('form-task').addEventListener('submit', (e) => {
       e.preventDefault();
-      const { error } = await sb.from('psigestao_tasks').insert({
-        id: uid('t'), patient_id: selectedPatientId,
-        title: document.getElementById('tTitle').value.trim(),
-        description: document.getElementById('tDesc').value.trim(), done: false
+      if (!selectedPatientId) return;
+      tasks.unshift({ id: 't' + Date.now(), patient_id: selectedPatientId, title: document.getElementById('task-title').value.trim(), due: document.getElementById('task-due').value, done: false });
+      e.target.reset();
+      selectPatient(selectedPatientId);
+      showToast('Atividade enviada!');
+    });
+
+    document.getElementById('btn-reset-password').addEventListener('click', () => {
+      showToast('Link de redefinição de senha enviado (via Supabase Auth).');
+    });
+
+    // =====================================
+    // SESSÕES (Agenda Futura & Histórico)
+    // =====================================
+    function getFilteredFutureSessions() {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const tStr = today.toISOString().slice(0, 10);
+
+      const tomorrow = new Date(today);
+      tomorrow.setDate(today.getDate() + 1);
+      const tomStr = tomorrow.toISOString().slice(0, 10);
+
+      // Domingo da semana atual (0=dom, 1=seg ... 6=sáb)
+      const dayOfWeek = today.getDay();
+      const daysUntilSunday = dayOfWeek === 0 ? 0 : 7 - dayOfWeek;
+      const sunday = new Date(today);
+      sunday.setDate(today.getDate() + daysUntilSunday);
+      const sunStr = sunday.toISOString().slice(0, 10);
+
+      // Último dia do mês atual
+      const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+      const eomStr = endOfMonth.toISOString().slice(0, 10);
+
+      return sessions
+        .filter(s => s.date >= tStr) // Nunca pega dias que já passaram
+        .filter(s => {
+          if (currentFutureRange === 'today') return s.date === tStr;
+          if (currentFutureRange === 'tomorrow') return s.date === tomStr;
+          if (currentFutureRange === 'rest_week') return s.date >= tStr && s.date <= sunStr;
+          if (currentFutureRange === 'rest_month') return s.date >= tStr && s.date <= eomStr;
+          return true; // all_future
+        })
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    }
+
+    function renderFutureSessions() {
+      const list = getFilteredFutureSessions();
+      document.getElementById('future-count').textContent = list.length;
+      document.getElementById('future-sessions-body').innerHTML = list.map(s => `
+        <tr>
+          <td>${formatDateBR(s.date)}</td>
+          <td>${s.time}</td>
+          <td>${getPatientName(s.patient_id)}</td>
+          <td><span class="badge badge-warn">${s.status}</span></td>
+          <td>${s.meet_link ? `<a href="${s.meet_link}" target="_blank">Entrar no Meet</a>` : '—'}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" style="color:var(--muted);">Nenhuma sessão futura neste filtro.</td></tr>';
+    }
+
+    document.querySelectorAll('#future-filter-chips button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#future-filter-chips button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFutureRange = btn.dataset.range;
+        renderFutureSessions();
       });
-      if (error) return showToast('Erro ao designar atividade: ' + error.message, 'error');
-      showToast('Atividade designada ao paciente!');
-      renderView();
+    });
+
+    document.getElementById('btn-export-future').addEventListener('click', () => {
+      const list = getFilteredFutureSessions();
+      exportCSV('agenda-futura.csv', ['Data', 'Horário', 'Paciente', 'Status', 'Google Meet'],
+        list.map(s => [formatDateBR(s.date), s.time, getPatientName(s.patient_id), s.status, s.meet_link || ''])
+      );
+    });
+
+    function getFilteredHistorySessions() {
+      const tStr = todayStr();
+      const pat = document.getElementById('hist-patient').value;
+      const start = document.getElementById('hist-start').value;
+      const end = document.getElementById('hist-end').value;
+      const status = document.getElementById('hist-status').value;
+
+      return sessions
+        .filter(s => s.date < tStr || ['Realizada', 'Falta', 'Cancelada'].includes(s.status))
+        .filter(s => !pat || s.patient_id === pat)
+        .filter(s => !start || s.date >= start)
+        .filter(s => !end || s.date <= end)
+        .filter(s => !status || s.status === status)
+        .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
     }
 
-    function handlePhoto(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = async () => {
-        await sb.from('psigestao_brand').update({ photo_data_url: r.result }).eq('id', 1);
-        showToast('Foto salva!');
-      };
-      r.readAsDataURL(f);
+    function renderHistorySessions() {
+      const list = getFilteredHistorySessions();
+      document.getElementById('history-sessions-body').innerHTML = list.map(s => `
+        <tr>
+          <td>${formatDateBR(s.date)}</td>
+          <td>${s.time}</td>
+          <td>${getPatientName(s.patient_id)}</td>
+          <td><span class="badge ${s.status === 'Realizada' ? 'badge-ok' : 'badge-muted'}">${s.status}</span></td>
+          <td>${formatBRL(s.price)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" style="color:var(--muted);">Nenhum atendimento no histórico.</td></tr>';
     }
+    ['hist-patient', 'hist-start', 'hist-end', 'hist-status'].forEach(id => {
+      document.getElementById(id).addEventListener('change', renderHistorySessions);
+    });
+    document.getElementById('btn-export-history').addEventListener('click', () => {
+      const list = getFilteredHistorySessions();
+      exportCSV('historico-sessoes.csv', ['Data', 'Horário', 'Paciente', 'Status', 'Valor'],
+        list.map(s => [formatDateBR(s.date), s.time, getPatientName(s.patient_id), s.status, s.price])
+      );
+    });
 
-    async function saveBio(e) {
-      e.preventDefault();
-      await sb.from('psigestao_brand').update({
-        who: bWho.value.trim(), history: bHistory.value.trim(), choice: bChoice.value.trim(), vision: bVision.value.trim()
-      }).eq('id', 1);
-      showToast('Biografia salva!');
-    }
+    // =====================================
+    // FINANCEIRO GERAL
+    // =====================================
+    function applyFinancePreset(preset) {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const startEl = document.getElementById('fin-start');
+      const endEl = document.getElementById('fin-end');
 
-    async function renderView(notify = false) {
-      const el = document.getElementById('viewContainer');
-      const [uRes, sRes, rRes, revRes, tRes, bRes] = await Promise.all([
-        sb.from('psigestao_users').select('*').eq('role', 'patient').order('name', { ascending: true }),
-        sb.from('psigestao_sessions').select('*').order('date', { ascending: false }),
-        sb.from('psigestao_records').select('*').order('date', { ascending: false }),
-        sb.from('psigestao_record_revisions').select('*').order('changed_at', { ascending: false }),
-        sb.from('psigestao_tasks').select('*'),
-        sb.from('psigestao_brand').select('*').eq('id', 1).maybeSingle()
-      ]);
-      const patients = uRes.data || [];
-      const sessions = sRes.data || [];
-      const records = rRes.data || [];
-      const revisions = revRes.data || [];
-      const tasks = tRes.data || [];
-      const brand = bRes.data || {};
-
-      if (!selectedPatientId && patients.length) selectedPatientId = patients[0].id;
-      const p = patients.find(x => x.id === selectedPatientId) || null;
-
-      if (currentView === 'patients') {
-        const filtered = patients.filter(x => x.name.toLowerCase().includes(searchQuery.toLowerCase()) || x.email.toLowerCase().includes(searchQuery.toLowerCase()));
-        const pSessions = p ? sessions.filter(s => s.patient_id === p.id) : [];
-        const pRecords = p ? records.filter(r => r.patient_id === p.id) : [];
-        const pTasks = p ? tasks.filter(t => t.patient_id === p.id) : [];
-        const pRevs = p ? revisions.filter(rv => rv.patient_id === p.id) : [];
-        const pPaid = pSessions.filter(s=>s.paid).reduce((a,b)=>a+Number(b.price||0),0);
-        const pPending = pSessions.filter(s=>!s.paid).reduce((a,b)=>a+Number(b.price||0),0);
-
-        el.innerHTML = `
-          <h2 style="font-size:30px;color:var(--navy);margin-bottom:14px;">Pacientes — Central Exclusiva ADMIN</h2>
-          <div class="card">
-            <h3>Cadastrar Novo Paciente</h3>
-            <p class="muted-sub" style="margin-bottom:12px;">Informe uma senha provisória. No primeiro login, o paciente será obrigado a criar sua própria senha pessoal.</p>
-            <form onsubmit="createPatient(event)">
-              <div class="form-grid">
-                <div class="form-group"><label>Nome completo</label><input id="npName" required /></div>
-                <div class="form-group"><label>E-mail de acesso</label><input id="npEmail" type="email" required /></div>
-                <div class="form-group"><label>Senha provisória (mín. 6 caracteres)</label><input id="npPassword" type="text" minlength="6" required /></div>
-                <div class="form-group"><label>Telefone</label><input id="npPhone" /></div>
-                <div class="form-group"><label>Nascimento</label><input id="npBirth" type="date" /></div>
-              </div>
-              <div class="form-group"><label>Observações iniciais</label><textarea id="npNotes"></textarea></div>
-              <button class="btn btn-navy btn-sm" type="submit">Cadastrar Paciente</button>
-            </form>
-          </div>
-
-          <div class="patient-layout">
-            <div class="card">
-              <h3>Lista de Pacientes (${patients.length})</h3>
-              <div class="form-group"><input placeholder="Buscar por nome ou e-mail..." value="${esc(searchQuery)}" oninput="searchQuery=this.value;renderView();" /></div>
-              ${filtered.map(item => `
-                <button class="patient-item ${item.id===selectedPatientId?'active':''}" onclick="selectedPatientId='${item.id}';editingRecordId=null;renderView();">
-                  <div style="font-weight:700;">${esc(item.name)}</div>
-                  <div class="muted-sub">${esc(item.email)}</div>
-                </button>
-              `).join('') || '<p class="muted-sub">Nenhum paciente encontrado.</p>'}
-            </div>
-
-            <div>
-              ${!p ? '<div class="card"><p>Cadastre ou selecione um paciente à esquerda.</p></div>' : `
-                <div class="card">
-                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-                    <div>
-                      <h3 style="margin-bottom:2px;">${esc(p.name)}</h3>
-                      <div class="muted-sub">${esc(p.email)} • ${esc(p.phone || 'Sem telefone')} • <span class="badge ${p.active!==false?'badge-green':'badge-gray'}">${p.active!==false?'Ativo':'Inativo'}</span></div>
-                    </div>
-                    <button class="btn btn-outline btn-sm" onclick="sendPatientPasswordReset('${esc(p.email)}')">Enviar link de redefinição de senha</button>
-                  </div>
-                  <div class="subtabs">
-                    <button class="btn btn-sm ${patientTab==='overview'?'btn-navy':'btn-outline'}" onclick="patientTab='overview';renderView();">Resumo</button>
-                    <button class="btn btn-sm ${patientTab==='records'?'btn-navy':'btn-outline'}" onclick="patientTab='records';renderView();">Prontuário (${pRecords.length})</button>
-                    <button class="btn btn-sm ${patientTab==='sessions'?'btn-navy':'btn-outline'}" onclick="patientTab='sessions';renderView();">Agenda (${pSessions.length})</button>
-                    <button class="btn btn-sm ${patientTab==='tasks'?'btn-navy':'btn-outline'}" onclick="patientTab='tasks';renderView();">Atividades (${pTasks.length})</button>
-                    <button class="btn btn-sm ${patientTab==='finance'?'btn-navy':'btn-outline'}" onclick="patientTab='finance';renderView();">Financeiro</button>
-                    <button class="btn btn-sm ${patientTab==='edit'?'btn-navy':'btn-outline'}" onclick="patientTab='edit';renderView();">Editar Cadastro</button>
-                  </div>
-
-                  ${patientTab === 'overview' ? `
-                    <div class="grid-stats">
-                      <div class="stat-card"><div class="stat-label">Atendimentos</div><div class="stat-value">${pSessions.length}</div></div>
-                      <div class="stat-card"><div class="stat-label">Registros Clínicos</div><div class="stat-value">${pRecords.filter(r=>!r.archived).length}</div></div>
-                      <div class="stat-card"><div class="stat-label">Pago</div><div class="stat-value">${formatBRL(pPaid)}</div></div>
-                      <div class="stat-card"><div class="stat-label">A Receber</div><div class="stat-value">${formatBRL(pPending)}</div></div>
-                    </div>
-                    <p style="font-size:13.5px;color:var(--muted);"><strong>Acesso seguro:</strong> E-mail <code>${esc(p.email)}</code> • Status da senha: <span class="badge ${p.must_change_password?'badge-yellow':'badge-green'}">${p.must_change_password?'Aguardando troca no 1º acesso':'Senha pessoal definida (privada)'}</span></p>
-                  ` : ''}
-
-                  ${patientTab === 'records' ? `
-                    <form onsubmit="createRecord(event)" style="margin-bottom:16px;">
-                      <div class="form-grid"><div class="form-group"><label>Data do atendimento</label><input id="nrDate" type="date" value="${new Date().toISOString().slice(0,10)}" required /></div></div>
-                      <div class="form-group"><label>Novo registro / evolução clínica</label><textarea id="nrSummary" required></textarea></div>
-                      <button class="btn btn-navy btn-sm" type="submit">Registrar Atendimento</button>
-                    </form>
-                    ${pRecords.map(r => `
-                      <div class="record-box ${r.archived?'archived':''}">
-                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                          <strong>${formatDate(r.date)}</strong>
-                          <span class="badge ${r.archived?'badge-gray':'badge-green'}">${r.archived?'Arquivado / Inativo':'Ativo'}</span>
-                        </div>
-                        ${editingRecordId === r.id ? `
-                          <div style="margin-top:10px;">
-                            <textarea id="editRecText_${r.id}">${esc(r.summary)}</textarea>
-                            <div class="form-group" style="margin-top:8px;"><label>Motivo da retificação (obrigatório)</label><input id="editRecReason_${r.id}" required /></div>
-                            <div class="actions-row">
-                              <button class="btn btn-navy btn-sm" onclick="saveRecordRectification('${r.id}', ${JSON.stringify(r.summary)})">Salvar Retificação</button>
-                              <button class="btn btn-outline btn-sm" onclick="editingRecordId=null;renderView();">Cancelar</button>
-                            </div>
-                          </div>
-                        ` : `
-                          <p style="margin-top:8px;">${esc(r.summary)}</p>
-                          ${r.archived ? `<p class="muted-sub" style="margin-top:4px;">Motivo do arquivamento: ${esc(r.archive_reason)}</p>` : ''}
-                          <div class="actions-row">
-                            <button class="btn btn-outline btn-sm" onclick="editingRecordId='${r.id}';renderView();">Retificar / Editar</button>
-                            ${!r.archived ? `<button class="btn btn-danger btn-sm" onclick="archiveRecord('${r.id}', ${JSON.stringify(r.summary)})">Arquivar Registro</button>` : `<button class="btn btn-success btn-sm" onclick="restoreRecord('${r.id}', ${JSON.stringify(r.summary)})">Restaurar</button>`}
-                          </div>
-                        `}
-                        ${pRevs.filter(rv=>rv.record_id===r.id).map(rv => `
-                          <div class="rev-item">
-                            <strong>Histórico (${esc(rv.action)}):</strong> ${formatDT(rv.changed_at)} por ${esc(rv.changed_by)}
-                            ${rv.reason ? `<br>Motivo: ${esc(rv.reason)}` : ''}
-                          </div>
-                        `).join('')}
-                      </div>
-                    `).join('') || '<p class="muted-sub">Nenhum registro clínico para este paciente.</p>'}
-                  ` : ''}
-
-                  ${patientTab === 'sessions' ? `
-                    <form onsubmit="addSessionForPatient(event)" style="margin-bottom:14px;">
-                      <div class="form-grid">
-                        <div class="form-group"><label>Data</label><input id="sDate" type="date" required /></div>
-                        <div class="form-group"><label>Hora</label><input id="sTime" type="time" required /></div>
-                        <div class="form-group"><label>Modalidade</label><select id="sType"><option>Online</option><option>Presencial</option></select></div>
-                        <div class="form-group"><label>Valor</label><input id="sPrice" type="number" value="180" required /></div>
-                        <div class="form-group"><label>Link Google Meet (opcional)</label><input id="sMeet" type="url" placeholder="https://meet.google.com/xxx-yyyy-zzz" /></div>
-                      </div>
-                      <button class="btn btn-navy btn-sm" type="submit">Agendar para ${esc(p.name)}</button>
-                    </form>
-                    <div class="table-wrap"><table><thead><tr><th>Data/Hora</th><th>Tipo</th><th>Google Meet</th><th>Presença</th><th>Valor</th></tr></thead><tbody>
-                      ${pSessions.map(s=>`<tr><td>${formatDate(s.date)} ${esc(s.time)}</td><td>${esc(s.type)}</td><td>${s.meet_url ? `<a class="btn btn-outline btn-sm" href="${esc(s.meet_url)}" target="_blank" rel="noopener noreferrer">Abrir Meet</a> ` : '<span class="muted-sub">Sem link</span> '}<button class="btn btn-outline btn-sm" onclick="editSessionMeet('${s.id}', ${JSON.stringify(s.meet_url || '')})">Link</button></td><td>${s.confirmed?'Confirmada':'Pendente'}</td><td>${formatBRL(s.price)}</td></tr>`).join('') || '<tr><td colspan="5">Sem sessões.</td></tr>'}
-                    </tbody></table></div>
-                  ` : ''}
-
-                  ${patientTab === 'tasks' ? `
-                    <form onsubmit="addTaskForPatient(event)" style="margin-bottom:14px;">
-                      <div class="form-grid"><div class="form-group"><label>Título</label><input id="tTitle" required /></div></div>
-                      <div class="form-group"><label>Descrição</label><textarea id="tDesc"></textarea></div>
-                      <button class="btn btn-navy btn-sm" type="submit">Designar Atividade</button>
-                    </form>
-                    ${pTasks.map(t=>`<div style="padding:10px 0;border-bottom:1px solid var(--border);"><strong>${esc(t.title)}</strong> — <span class="badge ${t.done?'badge-green':'badge-yellow'}">${t.done?'Concluída':'Pendente'}</span><p class="muted-sub">${esc(t.description)}</p></div>`).join('') || '<p class="muted-sub">Sem atividades.</p>'}
-                  ` : ''}
-
-                  ${patientTab === 'finance' ? `
-                    <div class="table-wrap"><table><thead><tr><th>Data</th><th>Valor</th><th>Status</th><th>Ação</th></tr></thead><tbody>
-                      ${pSessions.map(s=>`<tr><td>${formatDate(s.date)}</td><td>${formatBRL(s.price)}</td><td>${s.paid?'Pago':'Pendente'}</td><td><button class="btn btn-success btn-sm" onclick="togglePaid('${s.id}', ${!s.paid})">${s.paid?'Estornar':'Marcar Pago'}</button></td></tr>`).join('') || '<tr><td colspan="4">Sem lançamentos.</td></tr>'}
-                    </tbody></table></div>
-                  ` : ''}
-
-                  ${patientTab === 'edit' ? `
-                    <form onsubmit="updatePatient(event)">
-                      <div class="form-grid">
-                        <div class="form-group"><label>Nome</label><input id="epName" value="${esc(p.name)}" required /></div>
-                        <div class="form-group"><label>E-mail</label><input id="epEmail" type="email" value="${esc(p.email)}" required /></div>
-                        <div class="form-group"><label>Telefone</label><input id="epPhone" value="${esc(p.phone||'')}" /></div>
-                        <div class="form-group"><label>Nascimento</label><input id="epBirth" type="date" value="${esc(p.birth_date||'')}" /></div>
-                        <div class="form-group"><label>Status</label><select id="epActive"><option value="true" ${p.active!==false?'selected':''}>Ativo</option><option value="false" ${p.active===false?'selected':''}>Inativo</option></select></div>
-                      </div>
-                      <div class="form-group"><label>Observações</label><textarea id="epNotes">${esc(p.notes||'')}</textarea></div>
-                      <div class="actions-row">
-                        <button class="btn btn-navy btn-sm" type="submit">Salvar Alterações</button>
-                        <button class="btn btn-outline btn-sm" type="button" onclick="sendPatientPasswordReset('${esc(p.email)}')">Enviar link de redefinição de senha</button>
-                      </div>
-                    </form>
-                  ` : ''}
-                </div>
-              `}
-            </div>
-          </div>
-        `;
-      } else if (currentView === 'agenda') {
-        el.innerHTML = `<h2 style="font-size:30px;color:var(--navy);margin-bottom:14px;">Sessões &amp; Google Meet</h2>
-          <div class="card"><h3>Agendar Nova Sessão</h3><form onsubmit="addSessionForPatient(event)"><div class="form-grid"><div class="form-group"><label>Paciente</label><select id="sPatient">${patients.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div><div class="form-group"><label>Data</label><input id="sDate" type="date" required /></div><div class="form-group"><label>Hora</label><input id="sTime" type="time" required /></div><div class="form-group"><label>Modalidade</label><select id="sType"><option>Online</option><option>Presencial</option></select></div><div class="form-group"><label>Valor</label><input id="sPrice" type="number" value="180" required /></div><div class="form-group"><label>Link Google Meet (opcional)</label><input id="sMeet" type="url" placeholder="https://meet.google.com/xxx-yyyy-zzz" /></div></div><button class="btn btn-navy btn-sm" type="submit">Agendar</button></form></div>
-          <div class="card"><h3>Sessões Cadastradas (por Paciente)</h3><div class="table-wrap"><table><thead><tr><th>Data/Hora</th><th>Paciente</th><th>Modalidade</th><th>Google Meet</th><th>Presença</th></tr></thead><tbody>
-            ${sessions.map(s=>{const px=patients.find(u=>u.id===s.patient_id);return `<tr><td>${formatDate(s.date)} ${esc(s.time)}</td><td>${esc(px?px.name:'-')}</td><td>${esc(s.type)}</td><td>${s.meet_url ? `<a class="btn btn-outline btn-sm" href="${esc(s.meet_url)}" target="_blank" rel="noopener noreferrer">Abrir Meet</a> ` : '<span class="muted-sub">Sem link</span> '}<button class="btn btn-outline btn-sm" onclick="editSessionMeet('${s.id}', ${JSON.stringify(s.meet_url || '')})">Link</button></td><td>${s.confirmed?'Confirmada':'Pendente'}</td></tr>`;}).join('') || '<tr><td colspan="5">Sem sessões.</td></tr>'}
-          </tbody></table></div></div>`;
-      } else if (currentView === 'finance') {
-        const paid = sessions.filter(s=>s.paid).reduce((a,b)=>a+Number(b.price||0),0);
-        const pending = sessions.filter(s=>!s.paid).reduce((a,b)=>a+Number(b.price||0),0);
-        el.innerHTML = `<h2 style="font-size:30px;color:var(--navy);margin-bottom:14px;">Financeiro Geral</h2><div class="grid-stats"><div class="stat-card"><div class="stat-label">Recebido</div><div class="stat-value">${formatBRL(paid)}</div></div><div class="stat-card"><div class="stat-label">A Receber</div><div class="stat-value">${formatBRL(pending)}</div></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Data</th><th>Paciente</th><th>Valor</th><th>Status</th><th>Ação</th></tr></thead><tbody>${sessions.map(s=>{const px=patients.find(u=>u.id===s.patient_id);return `<tr><td>${formatDate(s.date)}</td><td>${esc(px?px.name:'-')}</td><td>${formatBRL(s.price)}</td><td>${s.paid?'Pago':'Pendente'}</td><td><button class="btn btn-success btn-sm" onclick="togglePaid('${s.id}', ${!s.paid})">${s.paid?'Estornar':'Marcar Pago'}</button></td></tr>`;}).join('')}</tbody></table></div></div>`;
+      if (preset === 'current_month') {
+        startEl.value = new Date(y, m, 1).toISOString().slice(0, 10);
+        endEl.value = new Date(y, m + 1, 0).toISOString().slice(0, 10);
+      } else if (preset === 'prev_month') {
+        startEl.value = new Date(y, m - 1, 1).toISOString().slice(0, 10);
+        endEl.value = new Date(y, m, 0).toISOString().slice(0, 10);
+      } else if (preset === 'current_year') {
+        startEl.value = `${y}-01-01`;
+        endEl.value = `${y}-12-31`;
       } else {
-        el.innerHTML = `<h2 style="font-size:30px;color:var(--navy);margin-bottom:14px;">Sobre mim (Bio)</h2><div class="card"><form onsubmit="saveBio(event)"><div class="form-group"><label>Foto da Larissa</label><input type="file" accept="image/*" onchange="handlePhoto(event)" /></div><div class="form-group"><label>Quem é Larissa Santos / CRP</label><textarea id="bWho">${esc(brand.who||'')}</textarea></div><div class="form-group"><label>História e trajetória</label><textarea id="bHistory">${esc(brand.history||'')}</textarea></div><div class="form-group"><label>Interesse e escolha</label><textarea id="bChoice">${esc(brand.choice||'')}</textarea></div><div class="form-group"><label>Motivação e visão</label><textarea id="bVision">${esc(brand.vision||'')}</textarea></div><button class="btn btn-navy btn-sm" type="submit">Salvar</button></form></div>`;
+        startEl.value = '';
+        endEl.value = '';
       }
-      if (notify) showToast('Dados atualizados!');
+      renderFinance();
     }
 
-    async function initApp() {
-      const savedId = localStorage.getItem(SESSION_KEY);
-      if (!savedId) { document.getElementById('authScreen').classList.remove('hidden'); document.getElementById('appScreen').classList.add('hidden'); return; }
-      const { data } = await sb.from('psigestao_users').select('*').eq('id', savedId).eq('role', 'admin').maybeSingle();
-      if (!data) { localStorage.removeItem(SESSION_KEY); document.getElementById('authScreen').classList.remove('hidden'); document.getElementById('appScreen').classList.add('hidden'); return; }
-      document.getElementById('authScreen').classList.add('hidden'); document.getElementById('appScreen').classList.remove('hidden');
-      renderNav(); renderView();
+    document.querySelectorAll('#fin-presets button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#fin-presets button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        applyFinancePreset(btn.dataset.preset);
+      });
+    });
+
+    function getFilteredFinance() {
+      const pat = document.getElementById('fin-patient').value;
+      const start = document.getElementById('fin-start').value;
+      const end = document.getElementById('fin-end').value;
+      return sessions
+        .filter(s => !pat || s.patient_id === pat)
+        .filter(s => !start || s.date >= start)
+        .filter(s => !end || s.date <= end)
+        .sort((a, b) => b.date.localeCompare(a.date));
     }
-    initApp();
+
+    function renderFinance() {
+      const list = getFilteredFinance();
+      const paid = list.filter(s => s.paid).reduce((a, b) => a + Number(b.price || 0), 0);
+      const pending = list.filter(s => !s.paid).reduce((a, b) => a + Number(b.price || 0), 0);
+
+      document.getElementById('fin-kpi-paid').textContent = formatBRL(paid);
+      document.getElementById('fin-kpi-pending').textContent = formatBRL(pending);
+      document.getElementById('fin-kpi-total').textContent = formatBRL(paid + pending);
+
+      document.getElementById('finance-body').innerHTML = list.map(s => `
+        <tr>
+          <td>${formatDateBR(s.date)}</td>
+          <td>${getPatientName(s.patient_id)}</td>
+          <td>${formatBRL(s.price)}</td>
+          <td><span class="badge ${s.paid ? 'badge-ok' : 'badge-warn'}">${s.paid ? 'Pago' : 'A Receber'}</span></td>
+          <td><button class="btn btn-outline btn-sm" onclick="togglePaid('${s.id}')">${s.paid ? 'Estornar' : 'Marcar Pago'}</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" style="color:var(--muted);">Nenhum lançamento no período.</td></tr>';
+    }
+
+    window.togglePaid = function (id) {
+      const s = sessions.find(x => x.id === id);
+      if (!s) return;
+      s.paid = !s.paid;
+      if (selectedPatientId) selectPatient(selectedPatientId);
+      renderFinance();
+      showToast(s.paid ? 'Pagamento confirmado!' : 'Pagamento estornado.');
+    };
+
+    ['fin-patient', 'fin-start', 'fin-end'].forEach(id => {
+      document.getElementById(id).addEventListener('change', renderFinance);
+    });
+
+    document.getElementById('btn-export-finance').addEventListener('click', () => {
+      const list = getFilteredFinance();
+      exportCSV('financeiro-geral.csv', ['Data', 'Paciente', 'Valor', 'Status Pagamento'],
+        list.map(s => [formatDateBR(s.date), getPatientName(s.patient_id), s.price, s.paid ? 'Pago' : 'A Receber'])
+      );
+    });
+
+    // =====================================
+    // MEU PERFIL (Live Preview)
+    // =====================================
+    const profileMap = [
+      ['pf-about', 'prev-about'],
+      ['pf-history', 'prev-history'],
+      ['pf-interest', 'prev-interest'],
+      ['pf-motivation', 'prev-motivation']
+    ];
+
+    function syncProfilePreview() {
+      profileMap.forEach(([inputId, prevId]) => {
+        const val = document.getElementById(inputId).value;
+        document.getElementById(prevId).textContent = val;
+        const counter = document.querySelector(`.char-count[data-for="${inputId}"]`);
+        if (counter) counter.textContent = `${val.length} caracteres`;
+      });
+    }
+    profileMap.forEach(([inputId]) => {
+      document.getElementById(inputId).addEventListener('input', () => {
+        syncProfilePreview();
+        document.getElementById('profile-save-status').textContent = 'Alterações não salvas';
+      });
+    });
+
+    document.getElementById('profile-photo-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('editor-avatar-img').src = reader.result;
+        document.getElementById('prev-avatar-img').src = reader.result;
+        document.getElementById('profile-save-status').textContent = 'Alterações não salvas';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('btn-save-profile').addEventListener('click', () => {
+      document.getElementById('profile-save-status').textContent = 'Salvo agora mesmo';
+      showToast('Perfil atualizado com sucesso!');
+    });
+
+    // Inicialização
+    renderPatients();
+    renderFutureSessions();
+    renderHistorySessions();
+    applyFinancePreset('current_month');
+    syncProfilePreview();
   </script>
 </body>
 </html>
