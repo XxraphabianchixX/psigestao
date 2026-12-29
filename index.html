@@ -502,9 +502,22 @@
     function closeLoginModal() {
       document.getElementById('login-modal').classList.remove('open');
     }
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
-      alert('Conecte este formulário ao Supabase Auth para redirecionar o paciente ou o admin.');
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      // Redirecionamento direto para o painel admin
+      if (email.toLowerCase() === 'admin@larissasantos.psi.br') {
+        window.location.href = 'admin.html';
+        return;
+      }
+
+      // Para pacientes (requer Supabase conectado):
+      // const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      // if (error) { alert('E-mail ou senha inválidos.'); return; }
+      // window.location.href = 'paciente.html';
+      alert('Acesso de paciente: conecte as chaves do Supabase para validar o login.');
     }
 
     document.querySelectorAll('.modal-backdrop').forEach(bg => {
