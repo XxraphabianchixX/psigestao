@@ -6,7 +6,7 @@
   <title>Larissa Santos — Psicóloga | PsiGestão</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -15,7 +15,10 @@
     <div class="topbar-inner">
       <div class="brand-lockup">
         <div class="logo-mark sm"><span class="serif" style="font-size:19px;font-weight:700;">LS</span></div>
-        <div><div class="brand-title">Larissa Santos</div><span class="brand-sub">Psicóloga • PsiGestão</span></div>
+        <div>
+          <div class="brand-title">Larissa Santos</div>
+          <span class="brand-sub">Psicóloga • PsiGestão</span>
+        </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
         <a class="btn btn-outline btn-sm" href="#sobre-mim">Sobre mim</a>
@@ -33,7 +36,7 @@
         <div class="access-card">
           <div>
             <span class="badge badge-navy">Pacientes Cadastrados</span>
-            <h3 style="font-size:26px;margin-top:8px;color:var(--navy);">Portal do Paciente</h3>
+            <h3 style="font-size:24px;margin-top:8px;color:var(--navy);">Portal do Paciente</h3>
             <p style="font-size:14px;color:var(--muted);margin-top:6px;">Acesse suas sessões, link do Google Meet, atividades e informações de perfil com o e-mail e senha fornecidos.</p>
           </div>
           <a class="btn btn-navy btn-block" href="./paciente.html">Entrar no Portal do Paciente</a>
@@ -51,18 +54,28 @@
       </div>
     </section>
 
-    <section id="sobre-mim" class="card" style="padding:28px;">
-      <div class="about-grid">
-        <div>
-          <span class="eyebrow">Página Institucional</span>
-          <h2 style="font-size:36px;color:var(--navy);margin-bottom:8px;">Sobre mim</h2>
-          <p style="color:var(--muted);font-size:15px;">Apresentação profissional de Larissa Santos.</p>
+    <section id="sobre-mim" style="padding:12px 0 24px;">
+      <div style="margin-bottom:20px;">
+        <span class="eyebrow">Página Institucional</span>
+        <h2 style="font-size:34px;color:var(--navy);margin-bottom:6px;">Sobre Larissa Santos</h2>
+        <p style="color:var(--muted);font-size:15px;">Apresentação profissional e propósito de cuidado.</p>
+      </div>
+      <div class="about-cards-grid">
+        <div class="about-info-card">
+          <h4>Quem é Larissa Santos</h4>
+          <p id="bioWho">Carregando...</p>
         </div>
-        <div class="about-topics">
-          <div class="topic-box"><h4>Quem é Larissa Santos</h4><p id="bioWho">Carregando...</p></div>
-          <div class="topic-box"><h4>História e Trajetória</h4><p id="bioHistory">Carregando...</p></div>
-          <div class="topic-box"><h4>Interesse &amp; Escolha</h4><p id="bioChoice">Carregando...</p></div>
-          <div class="topic-box"><h4>Motivação &amp; Cuidado</h4><p id="bioVision">Carregando...</p></div>
+        <div class="about-info-card">
+          <h4>História e Trajetória</h4>
+          <p id="bioHistory">Carregando...</p>
+        </div>
+        <div class="about-info-card">
+          <h4>Interesse &amp; Escolha</h4>
+          <p id="bioChoice">Carregando...</p>
+        </div>
+        <div class="about-info-card">
+          <h4>Motivação &amp; Cuidado</h4>
+          <p id="bioVision">Carregando...</p>
         </div>
       </div>
     </section>
@@ -80,10 +93,10 @@
         img.classList.remove('hidden');
         document.getElementById('heroPhotoPlaceholder').classList.add('hidden');
       }
-      document.getElementById('bioWho').textContent = b.who || '[A preencher]';
-      document.getElementById('bioHistory').textContent = b.history || '[A preencher]';
-      document.getElementById('bioChoice').textContent = b.choice || '[A preencher]';
-      document.getElementById('bioVision').textContent = b.vision || '[A preencher]';
+      document.getElementById('bioWho').textContent = b.who || 'Informações profissionais disponíveis em breve.';
+      document.getElementById('bioHistory').textContent = b.history || 'Em breve.';
+      document.getElementById('bioChoice').textContent = b.choice || 'Em breve.';
+      document.getElementById('bioVision').textContent = b.vision || 'Em breve.';
     }
     loadBrand();
   </script>

@@ -6,7 +6,7 @@
   <title>Portal Administrador (ADMIN) — Larissa Santos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -26,8 +26,8 @@
     </header>
     <div class="auth-shell">
       <div class="auth-card admin-theme">
-        <h2 style="font-size:30px;color:var(--navy);margin-bottom:6px;">Acesso Administrativo</h2>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Área restrita para gestão clínica, agenda e links do Google Meet.</p>
+        <h2 style="font-size:28px;color:var(--navy);margin-bottom:6px;">Acesso Administrativo</h2>
+        <p style="font-size:14px;color:var(--muted);margin-bottom:14px;">Área restrita para gestão clínica, agenda e links do Google Meet.</p>
         <div id="authAlert" class="alert hidden"></div>
         <form onsubmit="handleLogin(event)">
           <div class="form-group"><label>E-mail ADMIN</label><input id="loginEmail" type="email" required /></div>
@@ -57,7 +57,6 @@
     <main class="main-content"><div id="viewContainer"></div></main>
   </div>
 
-  <!-- Modal reutilizável (substitui prompt nativo no celular) -->
   <div id="psiModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
     <div class="modal-box">
       <h3 id="modalTitle">Editar</h3>
@@ -77,6 +76,7 @@
   <script>
     const sb = createPsiClient('admin');
     const SESSION_KEY = 'psigestao_admin_session_v3';
+    const PATIENT_RESET_REDIRECT = 'https://xxraphabianchixx.github.io/psigestao/paciente.html';
     let currentView = 'patients';
     let selectedPatientId = null;
     let patientTab = 'overview';
@@ -125,24 +125,41 @@
       document.getElementById('navMenu').innerHTML = items.map(([id,l]) => `<button class="nav-btn ${currentView===id?'active':''}" onclick="nav('${id}')">${l}</button>`).join('');
     }
 
+    async function sendPatientPasswordReset(email) {
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: PATIENT_RESET_REDIRECT
+      });
+      if (error) return showToast('Erro ao enviar e-mail: ' + error.message, 'error');
+      showToast('Link de redefinição enviado para ' + email + '!');
+    }
+
     async function createPatient(e) {
       e.preventDefault();
+      const email = document.getElementById('npEmail').value.trim().toLowerCase();
+      const tempPassword = document.getElementById('npPassword').value;
       const newP = {
         id: uid('u'),
         role: 'patient',
         name: document.getElementById('npName').value.trim(),
-        email: document.getElementById('npEmail').value.trim().toLowerCase(),
+        email,
         phone: document.getElementById('npPhone').value.trim(),
-        password: document.getElementById('npPassword').value,
         birth_date: document.getElementById('npBirth').value || '',
         notes: document.getElementById('npNotes').value.trim() || '',
-        active: true
+        active: true,
+        must_change_password: true
       };
+
+      const { data: authData, error: authErr } = await sb.auth.signUp({ email, password: tempPassword });
+      if (authErr && !String(authErr.message || '').toLowerCase().includes('already')) {
+        return showToast('Erro ao criar acesso seguro: ' + authErr.message, 'error');
+      }
+      if (authData?.user?.id) newP.auth_user_id = authData.user.id;
+
       const { error } = await sb.from('psigestao_users').insert(newP);
       if (error) return showToast('Erro ao cadastrar: ' + error.message, 'error');
       selectedPatientId = newP.id;
       patientTab = 'overview';
-      showToast('Paciente cadastrado com sucesso!');
+      showToast('Paciente cadastrado! No primeiro acesso ele criará uma nova senha pessoal.');
       renderView();
     }
 
@@ -153,7 +170,6 @@
         name: document.getElementById('epName').value.trim(),
         email: document.getElementById('epEmail').value.trim().toLowerCase(),
         phone: document.getElementById('epPhone').value.trim(),
-        password: document.getElementById('epPassword').value,
         birth_date: document.getElementById('epBirth').value || '',
         notes: document.getElementById('epNotes').value.trim() || '',
         active: document.getElementById('epActive').value === 'true'
@@ -166,14 +182,9 @@
 
     async function logRevision(recordId, patientId, action, prevSum, newSum, reason) {
       await sb.from('psigestao_record_revisions').insert({
-        id: uid('rev'),
-        record_id: recordId,
-        patient_id: patientId,
-        action,
-        previous_summary: prevSum || '',
-        new_summary: newSum || '',
-        reason: reason || '',
-        changed_by: 'Larissa Santos'
+        id: uid('rev'), record_id: recordId, patient_id: patientId,
+        action, previous_summary: prevSum || '', new_summary: newSum || '',
+        reason: reason || '', changed_by: 'Larissa Santos'
       });
     }
 
@@ -183,9 +194,7 @@
       const recId = uid('r');
       const date = document.getElementById('nrDate').value;
       const summary = document.getElementById('nrSummary').value.trim();
-      const { error } = await sb.from('psigestao_records').insert({
-        id: recId, patient_id: selectedPatientId, date, summary, archived: false
-      });
+      const { error } = await sb.from('psigestao_records').insert({ id: recId, patient_id: selectedPatientId, date, summary, archived: false });
       if (error) return showToast('Erro ao criar prontuário: ' + error.message, 'error');
       await logRevision(recId, selectedPatientId, 'create', '', summary, 'Registro inicial de atendimento');
       showToast('Prontuário registrado!');
@@ -196,10 +205,7 @@
       const newSummary = document.getElementById('editRecText_' + recordId).value.trim();
       const reason = document.getElementById('editRecReason_' + recordId).value.trim();
       if (!reason) return showToast('Informe o motivo da retificação.', 'error');
-      const { error } = await sb.from('psigestao_records').update({
-        summary: newSummary,
-        updated_at: new Date().toISOString()
-      }).eq('id', recordId);
+      const { error } = await sb.from('psigestao_records').update({ summary: newSummary, updated_at: new Date().toISOString() }).eq('id', recordId);
       if (error) return showToast('Erro ao retificar: ' + error.message, 'error');
       await logRevision(recordId, selectedPatientId, 'update', oldSummary, newSummary, reason);
       editingRecordId = null;
@@ -215,9 +221,7 @@
         placeholder: 'Ex.: Registro duplicado',
         onConfirm: async (reason) => {
           if (!reason.trim()) return showToast('Informe o motivo.', 'error');
-          const { error } = await sb.from('psigestao_records').update({
-            archived: true, archived_at: new Date().toISOString(), archive_reason: reason.trim()
-          }).eq('id', recordId);
+          const { error } = await sb.from('psigestao_records').update({ archived: true, archived_at: new Date().toISOString(), archive_reason: reason.trim() }).eq('id', recordId);
           closeModal();
           if (error) return showToast('Erro ao arquivar: ' + error.message, 'error');
           await logRevision(recordId, selectedPatientId, 'archive', oldSummary, oldSummary, reason.trim());
@@ -248,16 +252,13 @@
       const pid = currentView === 'agenda' ? document.getElementById('sPatient').value : selectedPatientId;
       const rawMeet = document.getElementById('sMeet').value;
       const meetUrl = normalizeMeetUrl(rawMeet);
-      if (rawMeet.trim() && !meetUrl) {
-        return showToast('Link do Google Meet inválido.', 'error');
-      }
+      if (rawMeet.trim() && !meetUrl) return showToast('Link do Google Meet inválido.', 'error');
       const { error } = await sb.from('psigestao_sessions').insert({
         id: uid('s'), patient_id: pid,
         date: document.getElementById('sDate').value,
         time: document.getElementById('sTime').value,
         type: document.getElementById('sType').value,
-        meet_url: meetUrl,
-        status: 'Agendada', confirmed: false,
+        meet_url: meetUrl, status: 'Agendada', confirmed: false,
         price: Number(document.getElementById('sPrice').value || 0), paid: false
       });
       if (error) return showToast('Erro ao agendar: ' + error.message, 'error');
@@ -296,8 +297,7 @@
       const { error } = await sb.from('psigestao_tasks').insert({
         id: uid('t'), patient_id: selectedPatientId,
         title: document.getElementById('tTitle').value.trim(),
-        description: document.getElementById('tDesc').value.trim(),
-        done: false
+        description: document.getElementById('tDesc').value.trim(), done: false
       });
       if (error) return showToast('Erro ao designar atividade: ' + error.message, 'error');
       showToast('Atividade designada ao paciente!');
@@ -352,14 +352,15 @@
         const pPending = pSessions.filter(s=>!s.paid).reduce((a,b)=>a+Number(b.price||0),0);
 
         el.innerHTML = `
-          <h2 style="font-size:32px;color:var(--navy);margin-bottom:14px;">Pacientes — Central Exclusiva ADMIN</h2>
+          <h2 style="font-size:30px;color:var(--navy);margin-bottom:14px;">Pacientes — Central Exclusiva ADMIN</h2>
           <div class="card">
-            <h3>Cadastrar Novo Paciente (Exclusivo ADMIN)</h3>
+            <h3>Cadastrar Novo Paciente</h3>
+            <p class="muted-sub" style="margin-bottom:12px;">Informe uma senha provisória. No primeiro login, o paciente será obrigado a criar sua própria senha pessoal.</p>
             <form onsubmit="createPatient(event)">
               <div class="form-grid">
                 <div class="form-group"><label>Nome completo</label><input id="npName" required /></div>
                 <div class="form-group"><label>E-mail de acesso</label><input id="npEmail" type="email" required /></div>
-                <div class="form-group"><label>Senha inicial</label><input id="npPassword" type="text" required /></div>
+                <div class="form-group"><label>Senha provisória (mín. 6 caracteres)</label><input id="npPassword" type="text" minlength="6" required /></div>
                 <div class="form-group"><label>Telefone</label><input id="npPhone" /></div>
                 <div class="form-group"><label>Nascimento</label><input id="npBirth" type="date" /></div>
               </div>
@@ -388,6 +389,7 @@
                       <h3 style="margin-bottom:2px;">${esc(p.name)}</h3>
                       <div class="muted-sub">${esc(p.email)} • ${esc(p.phone || 'Sem telefone')} • <span class="badge ${p.active!==false?'badge-green':'badge-gray'}">${p.active!==false?'Ativo':'Inativo'}</span></div>
                     </div>
+                    <button class="btn btn-outline btn-sm" onclick="sendPatientPasswordReset('${esc(p.email)}')">Enviar link de redefinição de senha</button>
                   </div>
                   <div class="subtabs">
                     <button class="btn btn-sm ${patientTab==='overview'?'btn-navy':'btn-outline'}" onclick="patientTab='overview';renderView();">Resumo</button>
@@ -405,14 +407,12 @@
                       <div class="stat-card"><div class="stat-label">Pago</div><div class="stat-value">${formatBRL(pPaid)}</div></div>
                       <div class="stat-card"><div class="stat-label">A Receber</div><div class="stat-value">${formatBRL(pPending)}</div></div>
                     </div>
-                    <p style="font-size:13px;color:var(--muted);"><strong>Credenciais de acesso:</strong> E-mail <code>${esc(p.email)}</code> | Senha <code>${esc(p.password)}</code></p>
+                    <p style="font-size:13.5px;color:var(--muted);"><strong>Acesso seguro:</strong> E-mail <code>${esc(p.email)}</code> • Status da senha: <span class="badge ${p.must_change_password?'badge-yellow':'badge-green'}">${p.must_change_password?'Aguardando troca no 1º acesso':'Senha pessoal definida (privada)'}</span></p>
                   ` : ''}
 
                   ${patientTab === 'records' ? `
                     <form onsubmit="createRecord(event)" style="margin-bottom:16px;">
-                      <div class="form-grid">
-                        <div class="form-group"><label>Data do atendimento</label><input id="nrDate" type="date" value="${new Date().toISOString().slice(0,10)}" required /></div>
-                      </div>
+                      <div class="form-grid"><div class="form-group"><label>Data do atendimento</label><input id="nrDate" type="date" value="${new Date().toISOString().slice(0,10)}" required /></div></div>
                       <div class="form-group"><label>Novo registro / evolução clínica</label><textarea id="nrSummary" required></textarea></div>
                       <button class="btn btn-navy btn-sm" type="submit">Registrar Atendimento</button>
                     </form>
@@ -467,9 +467,7 @@
 
                   ${patientTab === 'tasks' ? `
                     <form onsubmit="addTaskForPatient(event)" style="margin-bottom:14px;">
-                      <div class="form-grid">
-                        <div class="form-group"><label>Título</label><input id="tTitle" required /></div>
-                      </div>
+                      <div class="form-grid"><div class="form-group"><label>Título</label><input id="tTitle" required /></div></div>
                       <div class="form-group"><label>Descrição</label><textarea id="tDesc"></textarea></div>
                       <button class="btn btn-navy btn-sm" type="submit">Designar Atividade</button>
                     </form>
@@ -487,13 +485,15 @@
                       <div class="form-grid">
                         <div class="form-group"><label>Nome</label><input id="epName" value="${esc(p.name)}" required /></div>
                         <div class="form-group"><label>E-mail</label><input id="epEmail" type="email" value="${esc(p.email)}" required /></div>
-                        <div class="form-group"><label>Senha</label><input id="epPassword" value="${esc(p.password)}" required /></div>
                         <div class="form-group"><label>Telefone</label><input id="epPhone" value="${esc(p.phone||'')}" /></div>
                         <div class="form-group"><label>Nascimento</label><input id="epBirth" type="date" value="${esc(p.birth_date||'')}" /></div>
                         <div class="form-group"><label>Status</label><select id="epActive"><option value="true" ${p.active!==false?'selected':''}>Ativo</option><option value="false" ${p.active===false?'selected':''}>Inativo</option></select></div>
                       </div>
                       <div class="form-group"><label>Observações</label><textarea id="epNotes">${esc(p.notes||'')}</textarea></div>
-                      <button class="btn btn-navy btn-sm" type="submit">Salvar Alterações</button>
+                      <div class="actions-row">
+                        <button class="btn btn-navy btn-sm" type="submit">Salvar Alterações</button>
+                        <button class="btn btn-outline btn-sm" type="button" onclick="sendPatientPasswordReset('${esc(p.email)}')">Enviar link de redefinição de senha</button>
+                      </div>
                     </form>
                   ` : ''}
                 </div>
@@ -502,7 +502,7 @@
           </div>
         `;
       } else if (currentView === 'agenda') {
-        el.innerHTML = `<h2 style="font-size:32px;color:var(--navy);margin-bottom:14px;">Sessões &amp; Google Meet</h2>
+        el.innerHTML = `<h2 style="font-size:30px;color:var(--navy);margin-bottom:14px;">Sessões &amp; Google Meet</h2>
           <div class="card"><h3>Agendar Nova Sessão</h3><form onsubmit="addSessionForPatient(event)"><div class="form-grid"><div class="form-group"><label>Paciente</label><select id="sPatient">${patients.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div><div class="form-group"><label>Data</label><input id="sDate" type="date" required /></div><div class="form-group"><label>Hora</label><input id="sTime" type="time" required /></div><div class="form-group"><label>Modalidade</label><select id="sType"><option>Online</option><option>Presencial</option></select></div><div class="form-group"><label>Valor</label><input id="sPrice" type="number" value="180" required /></div><div class="form-group"><label>Link Google Meet (opcional)</label><input id="sMeet" type="url" placeholder="https://meet.google.com/xxx-yyyy-zzz" /></div></div><button class="btn btn-navy btn-sm" type="submit">Agendar</button></form></div>
           <div class="card"><h3>Sessões Cadastradas (por Paciente)</h3><div class="table-wrap"><table><thead><tr><th>Data/Hora</th><th>Paciente</th><th>Modalidade</th><th>Google Meet</th><th>Presença</th></tr></thead><tbody>
             ${sessions.map(s=>{const px=patients.find(u=>u.id===s.patient_id);return `<tr><td>${formatDate(s.date)} ${esc(s.time)}</td><td>${esc(px?px.name:'-')}</td><td>${esc(s.type)}</td><td>${s.meet_url ? `<a class="btn btn-outline btn-sm" href="${esc(s.meet_url)}" target="_blank" rel="noopener noreferrer">Abrir Meet</a> ` : '<span class="muted-sub">Sem link</span> '}<button class="btn btn-outline btn-sm" onclick="editSessionMeet('${s.id}', ${JSON.stringify(s.meet_url || '')})">Link</button></td><td>${s.confirmed?'Confirmada':'Pendente'}</td></tr>`;}).join('') || '<tr><td colspan="5">Sem sessões.</td></tr>'}
@@ -510,9 +510,9 @@
       } else if (currentView === 'finance') {
         const paid = sessions.filter(s=>s.paid).reduce((a,b)=>a+Number(b.price||0),0);
         const pending = sessions.filter(s=>!s.paid).reduce((a,b)=>a+Number(b.price||0),0);
-        el.innerHTML = `<h2 style="font-size:32px;color:var(--navy);margin-bottom:14px;">Financeiro Geral</h2><div class="grid-stats"><div class="stat-card"><div class="stat-label">Recebido</div><div class="stat-value">${formatBRL(paid)}</div></div><div class="stat-card"><div class="stat-label">A Receber</div><div class="stat-value">${formatBRL(pending)}</div></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Data</th><th>Paciente</th><th>Valor</th><th>Status</th><th>Ação</th></tr></thead><tbody>${sessions.map(s=>{const px=patients.find(u=>u.id===s.patient_id);return `<tr><td>${formatDate(s.date)}</td><td>${esc(px?px.name:'-')}</td><td>${formatBRL(s.price)}</td><td>${s.paid?'Pago':'Pendente'}</td><td><button class="btn btn-success btn-sm" onclick="togglePaid('${s.id}', ${!s.paid})">${s.paid?'Estornar':'Marcar Pago'}</button></td></tr>`;}).join('')}</tbody></table></div></div>`;
+        el.innerHTML = `<h2 style="font-size:30px;color:var(--navy);margin-bottom:14px;">Financeiro Geral</h2><div class="grid-stats"><div class="stat-card"><div class="stat-label">Recebido</div><div class="stat-value">${formatBRL(paid)}</div></div><div class="stat-card"><div class="stat-label">A Receber</div><div class="stat-value">${formatBRL(pending)}</div></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Data</th><th>Paciente</th><th>Valor</th><th>Status</th><th>Ação</th></tr></thead><tbody>${sessions.map(s=>{const px=patients.find(u=>u.id===s.patient_id);return `<tr><td>${formatDate(s.date)}</td><td>${esc(px?px.name:'-')}</td><td>${formatBRL(s.price)}</td><td>${s.paid?'Pago':'Pendente'}</td><td><button class="btn btn-success btn-sm" onclick="togglePaid('${s.id}', ${!s.paid})">${s.paid?'Estornar':'Marcar Pago'}</button></td></tr>`;}).join('')}</tbody></table></div></div>`;
       } else {
-        el.innerHTML = `<h2 style="font-size:32px;color:var(--navy);margin-bottom:14px;">Sobre mim (Bio)</h2><div class="card"><form onsubmit="saveBio(event)"><div class="form-group"><label>Foto da Larissa</label><input type="file" accept="image/*" onchange="handlePhoto(event)" /></div><div class="form-group"><label>Quem é Larissa Santos / CRP</label><textarea id="bWho">${esc(brand.who||'')}</textarea></div><div class="form-group"><label>História e trajetória</label><textarea id="bHistory">${esc(brand.history||'')}</textarea></div><div class="form-group"><label>Interesse e escolha</label><textarea id="bChoice">${esc(brand.choice||'')}</textarea></div><div class="form-group"><label>Motivação e visão</label><textarea id="bVision">${esc(brand.vision||'')}</textarea></div><button class="btn btn-navy btn-sm" type="submit">Salvar</button></form></div>`;
+        el.innerHTML = `<h2 style="font-size:30px;color:var(--navy);margin-bottom:14px;">Sobre mim (Bio)</h2><div class="card"><form onsubmit="saveBio(event)"><div class="form-group"><label>Foto da Larissa</label><input type="file" accept="image/*" onchange="handlePhoto(event)" /></div><div class="form-group"><label>Quem é Larissa Santos / CRP</label><textarea id="bWho">${esc(brand.who||'')}</textarea></div><div class="form-group"><label>História e trajetória</label><textarea id="bHistory">${esc(brand.history||'')}</textarea></div><div class="form-group"><label>Interesse e escolha</label><textarea id="bChoice">${esc(brand.choice||'')}</textarea></div><div class="form-group"><label>Motivação e visão</label><textarea id="bVision">${esc(brand.vision||'')}</textarea></div><button class="btn btn-navy btn-sm" type="submit">Salvar</button></form></div>`;
       }
       if (notify) showToast('Dados atualizados!');
     }

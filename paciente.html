@@ -6,7 +6,7 @@
   <title>Portal do Paciente — Larissa Santos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -26,14 +26,39 @@
 
     <div class="auth-shell">
       <div class="auth-card">
-        <h2 style="font-size:30px;color:var(--navy);margin-bottom:6px;">Entrar no Portal</h2>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Use o <strong>e-mail e senha</strong> fornecidos pela psicóloga Larissa Santos. Não há cadastro público.</p>
+        <h2 style="font-size:28px;color:var(--navy);margin-bottom:6px;">Bem-vindo(a) ao seu espaço</h2>
+        <p style="font-size:14px;color:var(--muted);margin-bottom:16px;">Entre com o <strong>e-mail e senha</strong> fornecidos pela psicóloga Larissa Santos.</p>
         <div id="authAlert" class="alert hidden"></div>
         <form onsubmit="handleLogin(event)">
           <div class="form-group"><label>E-mail cadastrado</label><input id="loginEmail" type="email" required /></div>
           <div class="form-group"><label>Senha</label><input id="loginPassword" type="password" required /></div>
           <button class="btn btn-navy btn-block" id="btnLogin" type="submit">Entrar</button>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="forcePasswordScreen" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-lockup">
+          <div class="logo-mark sm"><span class="serif" style="font-size:19px;font-weight:700;">LS</span></div>
+          <div><div class="brand-title">Segurança da Conta</div><span class="brand-sub">Defina sua senha pessoal</span></div>
+        </div>
+      </div>
+    </header>
+    <div class="auth-shell">
+      <div class="auth-card">
+        <span class="badge badge-navy" id="fpBadge" style="margin-bottom:8px;">Primeiro Acesso</span>
+        <h2 style="font-size:26px;color:var(--navy);margin-bottom:6px;" id="fpTitle">Crie sua nova senha</h2>
+        <p style="font-size:14px;color:var(--muted);margin-bottom:16px;" id="fpDesc">Para sua segurança e privacidade, defina uma senha pessoal antes de acessar o portal. Somente você terá acesso a ela.</p>
+        <div id="fpAlert" class="alert hidden"></div>
+        <form onsubmit="handleForcePasswordSave(event)">
+          <div class="form-group"><label>Nova senha pessoal (mín. 6 caracteres)</label><input id="fpNewPass" type="password" minlength="6" required /></div>
+          <div class="form-group"><label>Confirme a nova senha</label><input id="fpConfirmPass" type="password" minlength="6" required /></div>
+          <button class="btn btn-navy btn-block" id="btnFpSave" type="submit">Salvar senha e continuar</button>
+        </form>
+        <button class="btn btn-outline btn-sm btn-block" style="margin-top:10px;" type="button" onclick="logout()">Sair</button>
       </div>
     </div>
   </div>
@@ -46,7 +71,7 @@
     <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
     <aside id="sidebar" class="sidebar">
       <div class="brand-lockup"><div class="logo-mark sm"><span class="serif" style="font-size:18px;font-weight:700;">LS</span></div><div><div class="brand-title" style="font-size:18px;">Larissa Santos</div><span class="brand-sub">Portal do Paciente</span></div></div>
-      <div style="margin-top:12px;"><span class="sync-pill">Acesso Isolado</span></div>
+      <div style="margin-top:12px;"><span class="sync-pill">Acesso Seguro</span></div>
       <nav id="navMenu" class="nav-list"></nav>
       <div class="user-box">
         <div id="userName" style="font-weight:700;font-size:14px;color:var(--navy);"></div>
@@ -62,37 +87,139 @@
   <script src="./utils.js"></script>
   <script>
     const sb = createPsiClient('patient');
-    const SESSION_KEY = 'psigestao_patient_session_v3';
     let currentView = 'home';
     let currentUser = null;
+    let isRecoveryMode = false;
 
-    function showAlert(msg, type) {
-      const el = document.getElementById('authAlert');
+    function showEl(id) {
+      ['authScreen', 'forcePasswordScreen', 'appScreen'].forEach(k => {
+        document.getElementById(k).classList.toggle('hidden', k !== id);
+      });
+    }
+
+    function showAlert(id, msg, type) {
+      const el = document.getElementById(id);
       if (!msg) { el.className = 'alert hidden'; return; }
       el.className = 'alert ' + (type === 'error' ? 'alert-error' : 'alert-success');
       el.textContent = msg;
     }
 
+    sb.auth.onAuthStateChange(async (event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        isRecoveryMode = true;
+        document.getElementById('fpBadge').textContent = 'Recuperação de Acesso';
+        document.getElementById('fpTitle').textContent = 'Redefinir sua senha';
+        document.getElementById('fpDesc').textContent = 'Você acessou pelo link seguro enviado ao seu e-mail. Crie e confirme sua nova senha pessoal abaixo.';
+        showEl('forcePasswordScreen');
+      }
+    });
+
     async function handleLogin(e) {
       e.preventDefault();
       const btn = document.getElementById('btnLogin');
-      btn.disabled = true; btn.textContent = 'Verificando...';
+      btn.disabled = true; btn.textContent = 'Entrando...';
+      showAlert('authAlert', '', '');
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-      const pass = document.getElementById('loginPassword').value;
-      const { data, error } = await sb.from('psigestao_users').select('*').eq('role', 'patient').ilike('email', email).eq('password', pass).maybeSingle();
+      const password = document.getElementById('loginPassword').value;
+
+      const { data: authData, error: authErr } = await sb.auth.signInWithPassword({ email, password });
       btn.disabled = false; btn.textContent = 'Entrar';
-      if (error) return showAlert('Erro de conexão: ' + error.message, 'error');
-      if (!data) return showAlert('E-mail ou senha inválidos. Solicite seu acesso à psicóloga.', 'error');
-      if (data.active === false) return showAlert('Seu acesso está inativo. Entre em contato com a psicóloga.', 'error');
-      localStorage.setItem(SESSION_KEY, data.id);
-      currentUser = data;
-      initApp();
+      if (authErr) return showAlert('authAlert', 'E-mail ou senha inválidos.', 'error');
+
+      await loadProfileAndRoute(authData.user);
     }
 
-    function logout() { localStorage.removeItem(SESSION_KEY); currentUser = null; closeSidebar(); initApp(); }
+    async function loadProfileAndRoute(authUser) {
+      if (isRecoveryMode) { showEl('forcePasswordScreen'); return; }
+      let { data } = await sb.from('psigestao_users').select('*').eq('role', 'patient').eq('auth_user_id', authUser.id).maybeSingle();
+      if (!data) {
+        const res = await sb.from('psigestao_users').select('*').eq('role', 'patient').ilike('email', authUser.email).maybeSingle();
+        if (res.data) {
+          await sb.from('psigestao_users').update({ auth_user_id: authUser.id }).eq('id', res.data.id);
+          data = res.data;
+        }
+      }
+      if (!data) {
+        await sb.auth.signOut();
+        return showAlert('authAlert', 'Cadastro não encontrado. Fale com a psicóloga Larissa Santos.', 'error');
+      }
+      if (data.active === false) {
+        await sb.auth.signOut();
+        return showAlert('authAlert', 'Seu acesso está inativo. Entre em contato com a psicóloga.', 'error');
+      }
+      currentUser = data;
+
+      if (data.must_change_password) {
+        document.getElementById('fpBadge').textContent = 'Primeiro Acesso';
+        document.getElementById('fpTitle').textContent = 'Crie sua nova senha';
+        document.getElementById('fpDesc').textContent = 'Para sua segurança e privacidade, defina uma senha pessoal antes de acessar o portal. Somente você terá acesso a ela.';
+        showEl('forcePasswordScreen');
+        return;
+      }
+
+      document.getElementById('userName').textContent = currentUser.name;
+      document.getElementById('userEmail').textContent = currentUser.email;
+      showEl('appScreen');
+      renderNav();
+      renderView();
+    }
+
+    async function handleForcePasswordSave(e) {
+      e.preventDefault();
+      const p1 = document.getElementById('fpNewPass').value;
+      const p2 = document.getElementById('fpConfirmPass').value;
+      if (p1 !== p2) return showAlert('fpAlert', 'As senhas não coincidem.', 'error');
+      if (p1.length < 6) return showAlert('fpAlert', 'A senha precisa ter pelo menos 6 caracteres.', 'error');
+
+      const btn = document.getElementById('btnFpSave');
+      btn.disabled = true; btn.textContent = 'Salvando...';
+      const { error } = await sb.auth.updateUser({ password: p1 });
+      if (error) {
+        btn.disabled = false; btn.textContent = 'Salvar senha e continuar';
+        return showAlert('fpAlert', 'Erro ao atualizar senha: ' + error.message, 'error');
+      }
+
+      const { data: userRes } = await sb.auth.getUser();
+      if (userRes?.user) {
+        await sb.from('psigestao_users').update({ must_change_password: false }).eq('auth_user_id', userRes.user.id);
+        isRecoveryMode = false;
+        showToast('Senha atualizada com sucesso!');
+        btn.disabled = false; btn.textContent = 'Salvar senha e continuar';
+        await loadProfileAndRoute(userRes.user);
+      }
+    }
+
+    async function handleProfilePasswordChange(e) {
+      e.preventDefault();
+      const p1 = document.getElementById('profNewPass').value;
+      const p2 = document.getElementById('profConfirmPass').value;
+      if (p1 !== p2) return showToast('As senhas não coincidem.', 'error');
+      if (p1.length < 6) return showToast('Mínimo de 6 caracteres.', 'error');
+      const { error } = await sb.auth.updateUser({ password: p1 });
+      if (error) return showToast('Erro ao alterar senha: ' + error.message, 'error');
+      document.getElementById('profNewPass').value = '';
+      document.getElementById('profConfirmPass').value = '';
+      showToast('Sua senha pessoal foi atualizada!');
+    }
+
+    async function logout() {
+      await sb.auth.signOut();
+      currentUser = null;
+      isRecoveryMode = false;
+      closeSidebar();
+      showEl('authScreen');
+    }
+
     function nav(v) { currentView = v; closeSidebar(); renderNav(); renderView(); }
     function renderNav() {
-      const items = [['home','Início'],['sessions','Minhas Sessões'],['meet','Google Meet'],['tasks','Minhas Atividades'],['about','Sobre a psicóloga'],['profile','Meu Perfil']];
+      const items = [
+        ['home','Início'],
+        ['sessions','Minhas Sessões'],
+        ['meet','Google Meet'],
+        ['tasks','Minhas Atividades'],
+        ['about','Sobre a psicóloga'],
+        ['profile','Meu Perfil']
+      ];
       document.getElementById('navMenu').innerHTML = items.map(([id,l]) => `<button class="nav-btn ${currentView===id?'active':''}" onclick="nav('${id}')">${l}</button>`).join('');
     }
 
@@ -126,13 +253,13 @@
 
       if (currentView === 'home' || currentView === 'sessions') {
         el.innerHTML = `
-          <h2 style="font-size:32px;color:var(--navy);margin-bottom:14px;">${currentView==='home'?'Olá, '+esc(currentUser.name):'Minhas Sessões'}</h2>
+          <h2 style="font-size:30px;color:var(--navy);margin-bottom:14px;">${currentView==='home'?'Olá, '+esc(currentUser.name):'Minhas Sessões'}</h2>
           ${currentView === 'home' && nextSession ? `
             <div class="card highlight-card">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
                 <div>
                   <div class="stat-label" style="color:#d6dfeb;">Próxima Sessão</div>
-                  <div style="font-size:26px;font-weight:700;margin-top:4px;">${formatDate(nextSession.date)} às ${esc(nextSession.time)}</div>
+                  <div style="font-size:24px;font-weight:600;margin-top:4px;font-family:'Lora',Georgia,serif;">${formatDate(nextSession.date)} às ${esc(nextSession.time)}</div>
                   <div class="muted-sub">${esc(nextSession.type)} • ${nextSession.confirmed ? 'Presença confirmada' : 'Confirme sua presença'}</div>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -163,10 +290,7 @@
                     <strong>${formatDate(s.date)} às ${esc(s.time)}</strong>
                     <span class="badge ${s.confirmed?'badge-green':'badge-yellow'}">${s.confirmed?'Confirmada':'Pendente'}</span>
                   </div>
-                  <div class="session-card-meta">
-                    <span>${esc(s.type)}</span>
-                    <span>${formatBRL(s.price)}</span>
-                  </div>
+                  <div class="session-card-meta"><span>${esc(s.type)}</span><span>${formatBRL(s.price)}</span></div>
                   <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
                     ${s.meet_url ? `<a class="btn btn-navy btn-block btn-sm" href="${esc(s.meet_url)}" target="_blank" rel="noopener noreferrer">Entrar no Google Meet</a>` : '<span class="muted-sub">Link do Meet ainda não disponível</span>'}
                     ${!s.confirmed ? `<button class="btn btn-outline btn-block btn-sm" onclick="confirmSession('${s.id}')">Confirmar Presença</button>` : ''}
@@ -177,9 +301,9 @@
           </div>`;
       } else if (currentView === 'meet') {
         const withMeet = myS.filter(s => s.meet_url);
-        el.innerHTML = `<h2 style="font-size:32px;color:var(--navy);margin-bottom:14px;">Google Meet das Minhas Sessões</h2>
+        el.innerHTML = `<h2 style="font-size:30px;color:var(--navy);margin-bottom:14px;">Google Meet das Minhas Sessões</h2>
           <div class="card">
-            <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Links exclusivos das sessões cadastradas para o seu perfil (${esc(currentUser.email)}).</p>
+            <p style="font-size:14px;color:var(--muted);margin-bottom:14px;">Links exclusivos das sessões cadastradas para o seu perfil (${esc(currentUser.email)}).</p>
             ${withMeet.length ? withMeet.map(s => `
               <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;">
                 <div>
@@ -191,35 +315,65 @@
             `).join('') : '<p class="muted-sub">Nenhum link do Google Meet foi anexado às suas sessões ainda.</p>'}
           </div>`;
       } else if (currentView === 'tasks') {
-        el.innerHTML = `<h2 style="font-size:32px;color:var(--navy);margin-bottom:14px;">Minhas Atividades</h2><div class="card">${myT.map(t=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;"><div><strong>${esc(t.title)}</strong><p style="font-size:13px;color:var(--muted);">${esc(t.description)}</p></div><button class="btn ${t.done?'btn-success':'btn-outline'} btn-sm" onclick="toggleTask('${t.id}', ${!t.done})">${t.done?'Concluída ✓':'Marcar concluída'}</button></div>`).join('') || '<p>Nenhuma atividade designada.</p>'}</div>`;
+        el.innerHTML = `<h2 style="font-size:30px;color:var(--navy);margin-bottom:14px;">Minhas Atividades</h2><div class="card">${myT.map(t=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;"><div><strong>${esc(t.title)}</strong><p style="font-size:13.5px;color:var(--muted);">${esc(t.description)}</p></div><button class="btn ${t.done?'btn-success':'btn-outline'} btn-sm" onclick="toggleTask('${t.id}', ${!t.done})">${t.done?'Concluída ✓':'Marcar concluída'}</button></div>`).join('') || '<p class="muted-sub">Nenhuma atividade designada.</p>'}</div>`;
       } else if (currentView === 'about') {
-        el.innerHTML = `<h2 style="font-size:32px;color:var(--navy);margin-bottom:14px;">Sobre a psicóloga</h2>
-          <div class="card">
-            ${brand.photo_data_url ? `<img src="${brand.photo_data_url}" alt="Larissa Santos" style="max-width:220px;border-radius:14px;margin-bottom:14px;display:block;" />` : ''}
-            <p style="margin-bottom:10px;"><strong>Quem é Larissa Santos:</strong> ${esc(brand.who || '[A preencher no ADMIN]')}</p>
-            <p style="margin-bottom:10px;"><strong>História e Trajetória:</strong> ${esc(brand.history || '[A preencher no ADMIN]')}</p>
-            <p style="margin-bottom:10px;"><strong>Interesse &amp; Escolha:</strong> ${esc(brand.choice || '[A preencher no ADMIN]')}</p>
-            <p><strong>Motivação &amp; Cuidado:</strong> ${esc(brand.vision || '[A preencher no ADMIN]')}</p>
+        el.innerHTML = `
+          <span class="eyebrow">Conheça sua psicóloga</span>
+          <h2 style="font-size:32px;color:var(--navy);margin-bottom:18px;">Sobre Larissa Santos</h2>
+          <div class="about-hero-card">
+            ${brand.photo_data_url
+              ? `<img class="about-avatar" src="${brand.photo_data_url}" alt="Larissa Santos" />`
+              : `<div class="about-avatar-placeholder serif">Ψ</div>`}
+            <div>
+              <span class="badge badge-navy" style="margin-bottom:10px;">Psicóloga Clínica</span>
+              <h3 style="font-size:26px;color:var(--navy);margin-bottom:8px;">Larissa Santos</h3>
+              <p style="font-size:15px;color:var(--muted);line-height:1.75;white-space:pre-line;">${esc(brand.who || 'Informações profissionais disponíveis em breve.')}</p>
+            </div>
+          </div>
+          <div class="about-cards-grid">
+            <div class="about-info-card">
+              <h4>História e Trajetória</h4>
+              <p>${esc(brand.history || 'Em breve.')}</p>
+            </div>
+            <div class="about-info-card">
+              <h4>Interesse &amp; Escolha</h4>
+              <p>${esc(brand.choice || 'Em breve.')}</p>
+            </div>
+            <div class="about-info-card" style="grid-column: 1 / -1;">
+              <h4>Motivação &amp; Cuidado</h4>
+              <p>${esc(brand.vision || 'Em breve.')}</p>
+            </div>
           </div>`;
       } else {
-        el.innerHTML = `<h2 style="font-size:32px;color:var(--navy);margin-bottom:14px;">Meu Perfil</h2><div class="card"><p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Dados cadastrais e credenciais são gerenciados exclusivamente pela psicóloga no Portal ADMIN.</p><p><strong>Nome:</strong> ${esc(currentUser.name)}</p><p><strong>E-mail:</strong> ${esc(currentUser.email)}</p><p><strong>Telefone:</strong> ${esc(currentUser.phone || '-')}</p></div>`;
+        el.innerHTML = `
+          <h2 style="font-size:30px;color:var(--navy);margin-bottom:14px;">Meu Perfil</h2>
+          <div class="card">
+            <h3>Dados Cadastrais</h3>
+            <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">Para atualizar nome, e-mail ou telefone, fale com a psicóloga Larissa Santos.</p>
+            <p style="margin-bottom:6px;"><strong>Nome:</strong> ${esc(currentUser.name)}</p>
+            <p style="margin-bottom:6px;"><strong>E-mail:</strong> ${esc(currentUser.email)}</p>
+            <p><strong>Telefone:</strong> ${esc(currentUser.phone || '-')}</p>
+          </div>
+          <div class="card">
+            <h3>Alterar minha senha</h3>
+            <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">Sua senha é criptografada e privada — nem a psicóloga consegue visualizá-la.</p>
+            <form onsubmit="handleProfilePasswordChange(event)" style="max-width:420px;">
+              <div class="form-group"><label>Nova senha (mín. 6 caracteres)</label><input id="profNewPass" type="password" minlength="6" required /></div>
+              <div class="form-group"><label>Confirmar nova senha</label><input id="profConfirmPass" type="password" minlength="6" required /></div>
+              <button class="btn btn-navy btn-sm" type="submit">Atualizar Senha</button>
+            </form>
+          </div>`;
       }
       if (notify) showToast('Dados atualizados!');
     }
 
     async function initApp() {
-      if (!currentUser) {
-        const savedId = localStorage.getItem(SESSION_KEY);
-        if (savedId) {
-          const { data } = await sb.from('psigestao_users').select('*').eq('id', savedId).eq('role', 'patient').maybeSingle();
-          if (data && data.active !== false) currentUser = data;
-          else localStorage.removeItem(SESSION_KEY);
-        }
+      const { data: sessData } = await sb.auth.getSession();
+      if (sessData?.session?.user) {
+        await loadProfileAndRoute(sessData.session.user);
+      } else {
+        showEl('authScreen');
       }
-      if (!currentUser) { document.getElementById('authScreen').classList.remove('hidden'); document.getElementById('appScreen').classList.add('hidden'); return; }
-      document.getElementById('authScreen').classList.add('hidden'); document.getElementById('appScreen').classList.remove('hidden');
-      document.getElementById('userName').textContent = currentUser.name; document.getElementById('userEmail').textContent = currentUser.email;
-      renderNav(); renderView();
     }
     initApp();
   </script>
