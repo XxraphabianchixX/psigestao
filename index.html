@@ -3,48 +3,476 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal | Larissa Santos</title>
+  <title>Larissa Santos | Psicóloga • PsiGestão</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg: #FAF6EE;
+      --surface: #FFFFFF;
+      --navy: #0F2537;
+      --navy-hover: #1A3A54;
+      --gold: #A07A3D;
+      --text: #1F2933;
+      --muted: #64748B;
+      --border: #E8E2D6;
+      --pill-bg: #EEF2F5;
+      --frame-bg: #EFECE6;
+      --photo-bg: #5B7FA3;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f8f5f0;
-      color: #22292f;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .topbar {
+      width: 100%;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--bg);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .monogram {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--navy);
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
-      margin: 0;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--navy);
+      flex-shrink: 0;
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.15;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-ghost {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      color: var(--navy);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .btn-ghost:hover {
+      background: #F4F0E6;
+      border-color: #D5CCB9;
+    }
+
+    .btn-navy {
+      background: var(--navy);
+      border: 1px solid var(--navy);
+      color: #FFFFFF;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-navy:hover {
+      background: var(--navy-hover);
+    }
+
+    /* Hero Section */
+    .hero {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 52px 28px 64px;
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 56px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(2.35rem, 4.2vw, 3.65rem);
+      font-weight: 600;
+      line-height: 1.12;
+      color: var(--navy);
+      margin-bottom: 20px;
+    }
+
+    .hero-subtitle {
+      font-size: 1.02rem;
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 520px;
+      margin-bottom: 34px;
+    }
+
+    /* Portal Card */
+    .portal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      max-width: 470px;
+      box-shadow: 0 8px 28px rgba(15, 37, 55, 0.05);
+    }
+
+    .pill {
+      display: inline-block;
+      background: var(--pill-bg);
+      color: var(--navy);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .portal-card h2 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.45rem;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .portal-card p {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .portal-card .btn-navy {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 13px 20px;
+      font-size: 0.95rem;
+    }
+
+    /* Right Photo Frame */
+    .photo-outer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 12px 34px rgba(15, 37, 55, 0.06);
+      max-width: 460px;
+      width: 100%;
+      justify-self: end;
+    }
+
+    .photo-inner-frame {
+      background: var(--frame-bg);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-box {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--photo-bg);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    /* Login Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 37, 55, 0.5);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
       padding: 20px;
     }
-    .login-card {
-      background: #fff;
-      padding: 36px 28px;
-      border-radius: 14px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
-      max-width: 400px;
-      width: 100%;
-      border: 1px solid #e5e0d8;
+
+    .modal-backdrop.open {
+      display: flex;
     }
-    h1 { color: #1f3b4d; font-size: 1.5rem; margin-top: 0; margin-bottom: 6px; }
-    p { color: #6c757d; font-size: 0.9rem; margin-bottom: 22px; }
-    label { display: block; font-size: 0.85rem; font-weight: 600; color: #1f3b4d; margin-bottom: 5px; }
-    input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #e5e0d8; border-radius: 8px; margin-bottom: 14px; font-size: 0.95rem; }
-    button { width: 100%; padding: 11px; background: #1f3b4d; color: #fff; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
-    button:hover { background: #162b38; }
+
+    .modal {
+      background: #FFFFFF;
+      border-radius: 16px;
+      max-width: 420px;
+      width: 100%;
+      padding: 32px 28px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: transparent;
+      border: none;
+      font-size: 1.4rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .modal h3 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.5rem;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .modal p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-family: inherit;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--navy);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 36px 20px 80px;
+        gap: 36px;
+      }
+      .photo-outer-card {
+        justify-self: center;
+        max-width: 380px;
+      }
+      .portal-card {
+        max-width: 100%;
+      }
+      .topbar-inner {
+        padding: 14px 18px;
+      }
+      .top-actions .btn-ghost {
+        display: none;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="login-card">
-    <h1>Portal do Paciente</h1>
-    <p>Acesse sua área exclusiva com Larissa Santos.</p>
-    <form onsubmit="event.preventDefault(); alert('Conecte este formulário ao Supabase Auth.');">
-      <label for="email">E-mail</label>
-      <input type="email" id="email" required placeholder="seu@email.com" />
-      <label for="password">Senha</label>
-      <input type="password" id="password" required placeholder="••••••••" />
-      <button type="submit">Entrar</button>
-    </form>
+
+  <!-- Cabeçalho -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <div class="monogram">LS</div>
+        <div class="brand-text">
+          <strong>Larissa Santos</strong>
+          <span>Psicóloga • PsiGestão</span>
+        </div>
+      </a>
+      <nav class="top-actions">
+        <a href="#sobre" class="btn-ghost" onclick="openAboutModal(event)">Sobre mim</a>
+        <button type="button" class="btn-navy" onclick="openLoginModal()">Portal do Paciente</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Seção Principal -->
+  <main class="hero">
+    <div>
+      <div class="eyebrow">Atendimento psicológico online &amp; presencial</div>
+      <h1 class="hero-title">
+        Cuidado ético, acolhedor e fundamentado para o seu desenvolvimento emocional.
+      </h1>
+      <p class="hero-subtitle">
+        Acesso exclusivo para pacientes cadastrados. Novos acessos são criados pela psicóloga Larissa Santos.
+      </p>
+
+      <div class="portal-card">
+        <span class="pill">Pacientes Cadastrados</span>
+        <h2>Portal do Paciente</h2>
+        <p>
+          Acesse suas sessões, link do Google Meet, atividades e informações de perfil com o e-mail e senha fornecidos.
+        </p>
+        <button type="button" class="btn-navy" onclick="openLoginModal()">
+          Entrar no Portal do Paciente
+        </button>
+      </div>
+    </div>
+
+    <div class="photo-outer-card">
+      <div class="photo-inner-frame">
+        <div class="photo-box">
+          <!-- Substitua 'larissa-foto.jpg' pelo nome do arquivo da sua foto -->
+          <img
+            src="larissa-foto.jpg"
+            alt="Psicóloga Larissa Santos"
+            onerror="this.src='https://via.placeholder.com/420x525/5B7FA3/FFFFFF?text=Sua+Foto+Aqui';"
+          />
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal de Login -->
+  <div class="modal-backdrop" id="login-modal">
+    <div class="modal">
+      <button type="button" class="modal-close" onclick="closeLoginModal()" aria-label="Fechar">&times;</button>
+      <h3>Portal do Paciente</h3>
+      <p>Entre com o e-mail e a senha fornecidos pela psicóloga Larissa Santos.</p>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="login-email">E-mail</label>
+          <input type="email" id="login-email" required placeholder="seu@email.com" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Senha</label>
+          <input type="password" id="login-password" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn-navy" style="width:100%; padding:12px;">Entrar</button>
+      </form>
+    </div>
   </div>
+
+  <!-- Modal Sobre Mim -->
+  <div class="modal-backdrop" id="about-modal">
+    <div class="modal" style="max-width:520px;">
+      <button type="button" class="modal-close" onclick="closeAboutModal()" aria-label="Fechar">&times;</button>
+      <h3>Sobre Larissa Santos</h3>
+      <p style="margin-bottom:12px;">Psicóloga • Gestora de Recursos Humanos • Pós-graduanda em Terapia Cognitivo-Comportamental (TCC).</p>
+      <p style="line-height:1.6; color:var(--text);">
+        Meu interesse pela Psicologia está relacionado à curiosidade em compreender como pensamentos, emoções e experiências influenciam nossas escolhas e atitudes. Acredito no cuidado humanizado como caminho para promover autonomia, equilíbrio emocional e qualidade de vida.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function openLoginModal() {
+      document.getElementById('login-modal').classList.add('open');
+    }
+    function closeLoginModal() {
+      document.getElementById('login-modal').classList.remove('open');
+    }
+    function openAboutModal(e) {
+      if (e) e.preventDefault();
+      document.getElementById('about-modal').classList.add('open');
+    }
+    function closeAboutModal() {
+      document.getElementById('about-modal').classList.remove('open');
+    }
+    function handleLogin(e) {
+      e.preventDefault();
+      alert('Conecte este formulário ao Supabase Auth para redirecionar o paciente ou o admin.');
+    }
+
+    // Fecha modal ao clicar fora
+    document.querySelectorAll('.modal-backdrop').forEach(bg => {
+      bg.addEventListener('click', (e) => {
+        if (e.target === bg) bg.classList.remove('open');
+      });
+    });
+  </script>
+
   <!-- Botão Flutuante do WhatsApp (cole antes de </body> no seu index.html) -->
 <a
   href="https://wa.me/5511978964169?text=Ol%C3%A1%2C%20Larissa!%20Vim%20pelo%20portal%20e%20gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20o%20atendimento."
