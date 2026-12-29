@@ -22,11 +22,8 @@
       --photo-bg: #5B7FA3;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -41,13 +38,17 @@
     .topbar {
       width: 100%;
       border-bottom: 1px solid var(--border);
-      background-color: var(--bg);
+      background-color: rgba(250, 246, 238, 0.94);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
 
     .topbar-inner {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 18px 28px;
+      padding: 16px 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -113,11 +114,7 @@
       cursor: pointer;
       transition: background 0.2s, border-color 0.2s;
     }
-
-    .btn-ghost:hover {
-      background: #F4F0E6;
-      border-color: #D5CCB9;
-    }
+    .btn-ghost:hover { background: #F4F0E6; border-color: #D5CCB9; }
 
     .btn-navy {
       background: var(--navy);
@@ -131,10 +128,7 @@
       cursor: pointer;
       transition: background 0.2s;
     }
-
-    .btn-navy:hover {
-      background: var(--navy-hover);
-    }
+    .btn-navy:hover { background: var(--navy-hover); }
 
     /* Hero Section */
     .hero {
@@ -146,7 +140,6 @@
       grid-template-columns: 1.12fr 0.88fr;
       gap: 56px;
       align-items: center;
-      flex: 1;
     }
 
     .eyebrow {
@@ -258,6 +251,72 @@
       display: block;
     }
 
+    /* Sobre Mim Section */
+    .about-section {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 72px 28px 92px;
+    }
+
+    .about-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .about-header {
+      max-width: 680px;
+      margin-bottom: 40px;
+    }
+
+    .about-header h2 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(1.9rem, 3vw, 2.6rem);
+      color: var(--navy);
+      margin-bottom: 12px;
+    }
+
+    .about-header p {
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 22px;
+    }
+
+    .about-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .about-card h3 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.2rem;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .about-card p {
+      font-size: 0.93rem;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      padding: 24px 28px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
     /* Login Modal */
     .modal-backdrop {
       display: none;
@@ -269,10 +328,7 @@
       z-index: 1000;
       padding: 20px;
     }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal {
       background: #FFFFFF;
@@ -303,58 +359,19 @@
       margin-bottom: 6px;
     }
 
-    .modal p {
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-bottom: 20px;
-    }
+    .modal p { font-size: 0.88rem; color: var(--muted); margin-bottom: 20px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--navy); margin-bottom: 5px; }
+    .form-group input { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.94rem; font-family: inherit; }
+    .form-group input:focus { outline: none; border-color: var(--navy); }
 
-    .form-group {
-      margin-bottom: 14px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--navy);
-      margin-bottom: 5px;
-    }
-
-    .form-group input {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.94rem;
-      font-family: inherit;
-    }
-
-    .form-group input:focus {
-      outline: none;
-      border-color: var(--navy);
-    }
-
-    /* Responsive */
     @media (max-width: 900px) {
-      .hero {
-        grid-template-columns: 1fr;
-        padding: 36px 20px 80px;
-        gap: 36px;
-      }
-      .photo-outer-card {
-        justify-self: center;
-        max-width: 380px;
-      }
-      .portal-card {
-        max-width: 100%;
-      }
-      .topbar-inner {
-        padding: 14px 18px;
-      }
-      .top-actions .btn-ghost {
-        display: none;
-      }
+      .hero { grid-template-columns: 1fr; padding: 36px 20px 52px; gap: 36px; }
+      .photo-outer-card { justify-self: center; max-width: 380px; }
+      .portal-card { max-width: 100%; }
+      .topbar-inner { padding: 14px 18px; }
+      .top-actions .btn-ghost { padding: 8px 14px; font-size: 0.84rem; }
+      .top-actions .btn-navy { padding: 8px 14px; font-size: 0.84rem; }
     }
   </style>
 </head>
@@ -363,7 +380,7 @@
   <!-- Cabeçalho -->
   <header class="topbar">
     <div class="topbar-inner">
-      <a href="index.html" class="brand">
+      <a href="#inicio" class="brand">
         <div class="monogram">LS</div>
         <div class="brand-text">
           <strong>Larissa Santos</strong>
@@ -371,14 +388,14 @@
         </div>
       </a>
       <nav class="top-actions">
-        <a href="#sobre" class="btn-ghost" onclick="openAboutModal(event)">Sobre mim</a>
+        <a href="#sobre" class="btn-ghost">Sobre mim</a>
         <button type="button" class="btn-navy" onclick="openLoginModal()">Portal do Paciente</button>
       </nav>
     </div>
   </header>
 
-  <!-- Seção Principal -->
-  <main class="hero">
+  <!-- Seção Principal (Hero) -->
+  <main id="inicio" class="hero">
     <div>
       <div class="eyebrow">Atendimento psicológico online &amp; presencial</div>
       <h1 class="hero-title">
@@ -403,7 +420,7 @@
     <div class="photo-outer-card">
       <div class="photo-inner-frame">
         <div class="photo-box">
-          <!-- Substitua 'larissa-foto.jpg' pelo nome do arquivo da sua foto -->
+          <!-- Substitua 'larissa-foto.jpg' pelo nome exato do arquivo da sua foto -->
           <img
             src="larissa-foto.jpg"
             alt="Psicóloga Larissa Santos"
@@ -413,6 +430,50 @@
       </div>
     </div>
   </main>
+
+  <!-- Seção Sobre Mim -->
+  <section id="sobre" class="about-section">
+    <div class="about-inner">
+      <div class="about-header">
+        <div class="eyebrow">Sobre mim</div>
+        <h2>Conheça a trajetória da psicóloga Larissa Santos</h2>
+        <p>
+          Gestora de Recursos Humanos e pós-graduanda em Terapia Cognitivo-Comportamental (TCC), com atendimento voltado ao cuidado humanizado e ao desenvolvimento emocional.
+        </p>
+      </div>
+
+      <div class="about-grid">
+        <article class="about-card">
+          <h3>Quem é Larissa Santos</h3>
+          <p>
+            Sou Larissa Santos, tenho 30 anos, sou Gestora de Recursos Humanos e atualmente pós-graduanda em Terapia Cognitivo-Comportamental (TCC).
+          </p>
+        </article>
+        <article class="about-card">
+          <h3>História e trajetória</h3>
+          <p>
+            Meu interesse pela Psicologia está relacionado à curiosidade em compreender como pensamentos, emoções e experiências influenciam nossas escolhas e atitudes.
+          </p>
+        </article>
+        <article class="about-card">
+          <h3>Interesse e escolha</h3>
+          <p>
+            A abordagem Cognitivo-Comportamental despertou minha atenção por trabalhar a relação entre pensamentos, sentimentos e comportamentos de forma prática e acolhedora.
+          </p>
+        </article>
+        <article class="about-card">
+          <h3>Motivação e visão</h3>
+          <p>
+            Acredito no cuidado humanizado como caminho para promover autonomia, equilíbrio emocional e qualidade de vida.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    © 2026 Larissa Santos • Psicóloga • PsiGestão
+  </footer>
 
   <!-- Modal de Login -->
   <div class="modal-backdrop" id="login-modal">
@@ -434,18 +495,6 @@
     </div>
   </div>
 
-  <!-- Modal Sobre Mim -->
-  <div class="modal-backdrop" id="about-modal">
-    <div class="modal" style="max-width:520px;">
-      <button type="button" class="modal-close" onclick="closeAboutModal()" aria-label="Fechar">&times;</button>
-      <h3>Sobre Larissa Santos</h3>
-      <p style="margin-bottom:12px;">Psicóloga • Gestora de Recursos Humanos • Pós-graduanda em Terapia Cognitivo-Comportamental (TCC).</p>
-      <p style="line-height:1.6; color:var(--text);">
-        Meu interesse pela Psicologia está relacionado à curiosidade em compreender como pensamentos, emoções e experiências influenciam nossas escolhas e atitudes. Acredito no cuidado humanizado como caminho para promover autonomia, equilíbrio emocional e qualidade de vida.
-      </p>
-    </div>
-  </div>
-
   <script>
     function openLoginModal() {
       document.getElementById('login-modal').classList.add('open');
@@ -453,19 +502,11 @@
     function closeLoginModal() {
       document.getElementById('login-modal').classList.remove('open');
     }
-    function openAboutModal(e) {
-      if (e) e.preventDefault();
-      document.getElementById('about-modal').classList.add('open');
-    }
-    function closeAboutModal() {
-      document.getElementById('about-modal').classList.remove('open');
-    }
     function handleLogin(e) {
       e.preventDefault();
       alert('Conecte este formulário ao Supabase Auth para redirecionar o paciente ou o admin.');
     }
 
-    // Fecha modal ao clicar fora
     document.querySelectorAll('.modal-backdrop').forEach(bg => {
       bg.addEventListener('click', (e) => {
         if (e.target === bg) bg.classList.remove('open');
@@ -473,7 +514,7 @@
     });
   </script>
 
-  <!-- Botão Flutuante do WhatsApp (cole antes de </body> no seu index.html) -->
+  <!-- Botão Flutuante do WhatsApp -->
 <a
   href="https://wa.me/5511978964169?text=Ol%C3%A1%2C%20Larissa!%20Vim%20pelo%20portal%20e%20gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20o%20atendimento."
   target="_blank"
