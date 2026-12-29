@@ -1240,7 +1240,11 @@
         await supabaseClient.from('psigestao_records').delete().eq('patient_id', id);
         await supabaseClient.from('psigestao_tasks').delete().eq('patient_id', id);
         await supabaseClient.from('psigestao_sessions').delete().eq('patient_id', id);
-        await supabaseClient.from('psigestao_users').delete().eq('id', id);
+        const { error: delErr } = await supabaseClient.from('psigestao_users').delete().eq('id', id);
+        if (delErr) {
+          showToast('Erro ao excluir no Supabase: ' + delErr.message);
+          return;
+        }
       }
       patients = patients.filter(p => p.id !== id);
       sessions = sessions.filter(s => s.patient_id !== id);
@@ -1621,6 +1625,22 @@
       window.location.href = 'index.html';
     });
 
+    // Carrega pacientes reais do Supabase ao abrir o painel
+    async function loadPatientsFromSupabase() {
+      if (!supabaseClient) return;
+      const { data, error } = await supabaseClient
+        .from('psigestao_users')
+        .select('*')
+        .eq('role', 'patient');
+
+      if (error) {
+        showToast('Erro ao carregar pacientes: ' + error.message);
+        return;
+      }
+      patients = data || [];
+      renderPatients();
+    }
+
     // Inicialização protegida por Supabase Auth
     function unlockAdminPanel() {
       document.body.classList.remove('auth-locked');
@@ -1632,6 +1652,7 @@
       syncProfilePreview();
       updateSidebarUserGreeting();
       loadProfileFromSupabase();
+      loadPatientsFromSupabase();
     }
 
     async function checkAdminSession() {
