@@ -72,7 +72,7 @@
         </div>
       </div>
     </header>
-    <div class="auth-shell" style="max-width:680px;">
+    <div class="auth-shell" style="width:100%;max-width:760px;margin:0 auto;">
       <div class="auth-card" style="max-width:100%;">
         <span class="badge badge-navy" style="margin-bottom:8px;">Primeiro Acesso — Etapa 2 de 2</span>
         <h2 style="font-size:26px;color:var(--navy);margin-bottom:6px;">Complete sua ficha cadastral</h2>
@@ -132,6 +132,7 @@
               <input id="anamLgpd" type="checkbox" required style="margin-top:3px;width:auto;" />
               <span><strong>Consentimento LGPD:</strong> Autorizo o armazenamento seguro dos meus dados pessoais e de saúde exclusivamente para fins de acompanhamento psicológico, com sigilo profissional garantido pela Lei Geral de Proteção de Dados (Lei nº 13.709/2018).</span>
             </label>
+            <div id="anamLgpdStatus" style="margin-top:8px;font-size:12px;color:var(--muted);"></div>
           </div>
           <button class="btn btn-navy btn-block" id="btnAnamSave" type="submit">Salvar Cadastro e Acessar Portal</button>
         </form>
@@ -244,6 +245,12 @@
         document.getElementById('anamEstadoCivil').value = data.estado_civil || '';
         document.getElementById('anamEmergNome').value = data.contato_emergencia_nome || '';
         document.getElementById('anamEmergTel').value = data.contato_emergencia_telefone || '';
+        const lgpdEl = document.getElementById('anamLgpdStatus');
+        if (lgpdEl) {
+          lgpdEl.innerHTML = data.lgpd_aceito
+            ? '<span class="badge badge-green">Aceito' + (data.lgpd_aceito_em ? ' em ' + formatDT(data.lgpd_aceito_em) : '') + '</span>'
+            : 'Ao marcar e salvar, registraremos a data e hora do seu consentimento.';
+        }
         showEl('anamneseScreen');
         return;
       }
