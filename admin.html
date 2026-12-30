@@ -510,6 +510,84 @@
       visibility: hidden;
       pointer-events: none;
     }
+
+    /* Aviso geral de prontuários pendentes */
+    .global-pending-banner {
+      display: none;
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      border-left: 4px solid #d4a017;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .global-pending-banner.show { display: block; }
+    .global-pending-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #7c5800;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .global-pending-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pending-chip {
+      background: #fff;
+      border: 1px solid #f0c36d;
+      color: #5c4300;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pending-chip:hover {
+      background: #fff0c2;
+      border-color: #d4a017;
+    }
+    .patient-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-pending-sm {
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffe69c;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    @media (max-width: 768px) {
+      .main { padding: 14px; }
+      h1 { font-size: 1.35rem; margin-bottom: 14px; }
+      .card { padding: 16px; }
+      .sub-tabs {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 8px;
+      }
+      .sub-tab-btn { white-space: nowrap; flex-shrink: 0; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .kpi-card { padding: 12px; }
+      .kpi-card .value { font-size: 1.15rem; }
+      .filters-bar { flex-direction: column; align-items: stretch; }
+      .filters-bar > div, .filters-bar input, .filters-bar select { width: 100% !important; }
+      .patient-list { max-height: 260px; }
+      .pending-chip { width: 100%; text-align: left; border-radius: 8px; }
+    }
   </style>
 </head>
 <body class="auth-locked">
@@ -560,6 +638,12 @@
     ====================================== -->
     <section id="tab-pacientes" class="tab-section active">
       <h1>Pacientes</h1>
+      <div id="global-pending-banner" class="global-pending-banner">
+        <div class="global-pending-title">
+          ⚠️ Prontuários pendentes (<span id="global-pending-count">0</span>)
+        </div>
+        <div id="global-pending-chips" class="global-pending-chips"></div>
+      </div>
       <div class="patients-layout">
         <!-- Coluna Esquerda: Lista -->
         <div class="card">
@@ -622,14 +706,53 @@
 
             <!-- Prontuário -->
             <div id="sub-prontuario" class="sub-panel">
-              <form id="form-record" style="margin-bottom:18px;">
-                <label>Nova evolução clínica</label>
+              <!-- Alerta de Sessões Realizadas sem Prontuário (Pendentes) -->
+              <div id="records-pending-alert" style="display:none; background:#fff3cd; border:1px solid #ffe69c; border-radius:8px; padding:12px 14px; margin-bottom:16px;">
+                <div style="font-size:0.86rem; font-weight:700; color:#856404; margin-bottom:6px;">
+                  ⚠️ Sessões realizadas sem prontuário (<span id="records-pending-count">0</span>)
+                </div>
+                <div id="records-pending-list" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+              </div>
+
+              <!-- Formulário de Adição / Edição de Evolução -->
+              <form id="form-record" style="margin-bottom:20px; background:#f9f7f3; border:1px solid var(--border); border-radius:10px; padding:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                  <strong id="rec-form-title" style="color:var(--primary); font-size:0.95rem;">Novo registro no prontuário</strong>
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-cancel-edit-record" style="display:none;">Cancelar edição</button>
+                </div>
+                <input type="hidden" id="rec-edit-id" value="" />
+                <div class="form-grid" style="margin-bottom:10px;">
+                  <div>
+                    <label for="rec-session-id">Vincular à sessão</label>
+                    <select id="rec-session-id">
+                      <option value="">Sem vínculo (data manual)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="rec-date">Data da sessão *</label>
+                    <input type="date" id="rec-date" required />
+                  </div>
+                </div>
+                <label for="rec-content">Evolução clínica *</label>
                 <textarea id="rec-content" class="auto-grow" placeholder="Descreva a evolução da sessão..." required></textarea>
-                <div style="margin-top:8px; display:flex; gap:10px; flex-wrap:wrap;">
-                  <button type="submit" class="btn btn-primary btn-sm">Salvar Registro</button>
-                  <button type="button" class="btn btn-accent btn-sm" id="btn-export-word-prontuario">Exportar Prontuário (Word .doc)</button>
+                <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap;">
+                  <button type="submit" class="btn btn-primary btn-sm" id="btn-save-record">Salvar Registro</button>
+                  <button type="button" class="btn btn-accent btn-sm" id="btn-export-word-prontuario">Exportar Prontuário Completo (Word .doc)</button>
                 </div>
               </form>
+
+              <!-- Filtro por Data da Sessão -->
+              <div class="filters-bar" style="margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+                <div>
+                  <label for="rec-filter-date">Puxar prontuário do dia</label>
+                  <input type="date" id="rec-filter-date" style="width:auto;" />
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-clear-rec-filter">Ver todos</button>
+                <div style="font-size:0.84rem; color:var(--muted); margin-left:auto;">
+                  Exibindo <strong id="rec-visible-count">0</strong> registro(s)
+                </div>
+              </div>
+
               <div id="records-list"></div>
             </div>
 
@@ -1046,22 +1169,85 @@
     // =====================================
     // PACIENTES
     // =====================================
+    function getAllPendingSessions() {
+      const result = [];
+      patients.forEach(p => {
+        const pPending = getPendingSessionsForPatient(p.id);
+        pPending.forEach(s => {
+          result.push({
+            patient_id: p.id,
+            patient_name: p.name,
+            session_id: s.id,
+            date: s.date,
+            time: s.time || ''
+          });
+        });
+      });
+      return result.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+    }
+
+    function renderGlobalPendingBanner() {
+      const allPending = getAllPendingSessions();
+      const banner = document.getElementById('global-pending-banner');
+      const countEl = document.getElementById('global-pending-count');
+      const chipsEl = document.getElementById('global-pending-chips');
+      if (!banner || !countEl || !chipsEl) return;
+
+      countEl.textContent = allPending.length;
+      if (allPending.length === 0) {
+        banner.classList.remove('show');
+        chipsEl.innerHTML = '';
+        return;
+      }
+      banner.classList.add('show');
+      chipsEl.innerHTML = allPending.map(item => `
+        <button type="button" class="pending-chip" onclick="openPatientPendingRecord('${item.patient_id}', '${item.session_id}', '${item.date}')">
+          ${item.patient_name} (${formatDateBR(item.date)}${item.time ? ' • ' + item.time : ''})
+        </button>
+      `).join('');
+    }
+
+    window.openPatientPendingRecord = function (patientId, sessionId, date) {
+      switchTab('tab-pacientes');
+      selectPatient(patientId);
+      // Ativa a sub-aba Prontuário
+      const subtabs = document.getElementById('patient-subtabs');
+      if (subtabs) {
+        subtabs.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === 'sub-prontuario'));
+        const card = document.getElementById('patient-detail-content');
+        card.querySelectorAll('.sub-panel').forEach(p => p.classList.toggle('active', p.id === 'sub-prontuario'));
+      }
+      startRecordForSession(sessionId, date);
+      // Rola suavemente até o formulário no celular
+      const formEl = document.getElementById('form-record');
+      if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
     function renderPatients() {
       const q = document.getElementById('patient-search').value.toLowerCase();
       const filtered = patients.filter(p => p.name.toLowerCase().includes(q) || p.email.toLowerCase().includes(q));
       document.getElementById('patients-count').textContent = patients.length;
 
       const listEl = document.getElementById('patient-list');
-      listEl.innerHTML = filtered.map(p => `
-        <div class="patient-item ${p.id === selectedPatientId ? 'active' : ''}" data-id="${p.id}">
-          <strong>${p.name}</strong>
-          <span>${p.email}</span>
-        </div>
-      `).join('') || '<div style="color:var(--muted); font-size:0.86rem;">Nenhum paciente encontrado.</div>';
+      listEl.innerHTML = filtered.map(p => {
+        const pPendCount = getPendingSessionsForPatient(p.id).length;
+        const badge = pPendCount > 0 ? `<span class="badge-pending-sm">${pPendCount} pend.</span>` : '';
+        return `
+          <div class="patient-item ${p.id === selectedPatientId ? 'active' : ''}" data-id="${p.id}">
+            <div class="patient-item-top">
+              <strong>${p.name}</strong>
+              ${badge}
+            </div>
+            <span>${p.email}</span>
+          </div>
+        `;
+      }).join('') || '<div style="color:var(--muted); font-size:0.86rem;">Nenhum paciente encontrado.</div>';
 
       listEl.querySelectorAll('.patient-item').forEach(el => {
         el.addEventListener('click', () => selectPatient(el.dataset.id));
       });
+
+      renderGlobalPendingBanner();
 
       // Atualiza selects de filtro
       ['hist-patient', 'fin-patient'].forEach(selId => {
@@ -1110,13 +1296,7 @@
       document.getElementById('kpi-paid').textContent = formatBRL(paid);
       document.getElementById('kpi-pending').textContent = formatBRL(pending);
 
-      // Prontuário
-      document.getElementById('records-list').innerHTML = pRecords.map(r => `
-        <div style="border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:8px;">
-          <div style="font-size:0.78rem; color:var(--muted); margin-bottom:4px;">${formatDateBR(r.date)}</div>
-          <div style="font-size:0.9rem; white-space:pre-wrap;">${r.content}</div>
-        </div>
-      `).join('') || '<div style="color:var(--muted); font-size:0.86rem;">Nenhum registro clínico ainda.</div>';
+      renderPatientRecordsUI(id);
 
       // Agenda individual
       document.getElementById('patient-sessions-body').innerHTML = pSessions.map(s => `
@@ -1131,7 +1311,7 @@
               <option value="Cancelada" ${s.status === 'Cancelada' ? 'selected' : ''}>Cancelada</option>
             </select>
           </td>
-          <td>${s.meet_link ? `<a href="${s.meet_link}" target="_blank">Abrir Meet</a>` : '—'}</td>
+          <td>${s.status === 'Realizada' && !records.some(r => String(r.session_id) === String(s.id) || (!r.session_id && r.patient_id === s.patient_id && r.date === s.date)) ? `<span class="badge badge-warn">Prontuário pendente</span>` : (s.meet_link ? `<a href="${s.meet_link}" target="_blank">Abrir Meet</a>` : '—')}</td>
           <td>${formatBRL(s.price)}</td>
         </tr>
       `).join('') || '<tr><td colspan="5" style="color:var(--muted);">Nenhuma sessão agendada.</td></tr>';
@@ -1269,17 +1449,238 @@
       refreshAllAdminData();
     });
 
+    // --- PRONTUÁRIO: VÍNCULO COM SESSÃO, PENDENTES, FILTRO POR DATA, EDIÇÃO E EXCLUSÃO ---
+    function getRecordSessionDate(r) {
+      if (r.session_id) {
+        const s = sessions.find(x => String(x.id) === String(r.session_id));
+        if (s && s.date) return s.date;
+      }
+      return r.date || (r.created_at ? String(r.created_at).slice(0, 10) : '');
+    }
+
+    function getPendingSessionsForPatient(patientId) {
+      const pSessions = sessions.filter(s => String(s.patient_id) === String(patientId) && s.status === 'Realizada');
+      const pRecords = records.filter(r => String(r.patient_id) === String(patientId));
+      return pSessions
+        .filter(s => {
+          const hasBySessionId = pRecords.some(r => r.session_id && String(r.session_id) === String(s.id));
+          const hasByDate = pRecords.some(r => !r.session_id && r.date === s.date);
+          return !hasBySessionId && !hasByDate;
+        })
+        .sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')));
+    }
+
+    function renderPatientRecordsUI(patientId) {
+      const pSessions = sessions
+        .filter(s => String(s.patient_id) === String(patientId))
+        .sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')));
+      const pRecords = records
+        .filter(r => String(r.patient_id) === String(patientId))
+        .map(r => ({ ...r, _displayDate: getRecordSessionDate(r) }))
+        .sort((a, b) => (b._displayDate || '').localeCompare(a._displayDate || ''));
+
+      // Preenche seletor de sessões
+      const selSession = document.getElementById('rec-session-id');
+      const curSelVal = selSession.value;
+      selSession.innerHTML = '<option value="">Sem vínculo (data manual)</option>' +
+        pSessions.map(s => {
+          const label = `${formatDateBR(s.date)} ${s.time ? 'às ' + s.time : ''} — ${s.status || 'Agendada'}`;
+          return `<option value="${s.id}" data-date="${s.date}">${label}</option>`;
+        }).join('');
+      if (curSelVal && pSessions.some(s => String(s.id) === String(curSelVal))) {
+        selSession.value = curSelVal;
+      }
+
+      // Data padrão se não estiver editando
+      const dateInput = document.getElementById('rec-date');
+      if (!document.getElementById('rec-edit-id').value && !dateInput.value) {
+        dateInput.value = todayStr();
+      }
+
+      // Sessões realizadas sem prontuário (Pendentes)
+      const pending = getPendingSessionsForPatient(patientId);
+      const alertBox = document.getElementById('records-pending-alert');
+      const pendingList = document.getElementById('records-pending-list');
+      document.getElementById('records-pending-count').textContent = pending.length;
+      if (pending.length > 0) {
+        alertBox.style.display = 'block';
+        pendingList.innerHTML = pending.map(s => `
+          <button type="button" class="btn btn-outline btn-sm" style="background:#fff; border-color:#f0c36d; color:#664d03;" onclick="startRecordForSession('${s.id}', '${s.date}')">
+            + Lançar ${formatDateBR(s.date)}${s.time ? ' (' + s.time + ')' : ''}
+          </button>
+        `).join('');
+      } else {
+        alertBox.style.display = 'none';
+        pendingList.innerHTML = '';
+      }
+
+      // Filtro por data da sessão
+      const filterDate = document.getElementById('rec-filter-date').value;
+      const visible = filterDate ? pRecords.filter(r => r._displayDate === filterDate) : pRecords;
+      document.getElementById('rec-visible-count').textContent = visible.length;
+
+      document.getElementById('records-list').innerHTML = visible.map(r => {
+        const linkedSession = r.session_id ? sessions.find(s => String(s.id) === String(r.session_id)) : null;
+        const badgeHtml = linkedSession
+          ? `<span class="badge badge-ok" style="margin-left:6px;">Sessão vinculada${linkedSession.time ? ' • ' + linkedSession.time : ''}</span>`
+          : `<span class="badge badge-muted" style="margin-left:6px;">Data manual</span>`;
+        const safeContent = (r.content || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `
+          <div style="border:1px solid var(--border); border-left:4px solid var(--primary); border-radius:8px; padding:12px 14px; margin-bottom:10px; background:#fff;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <div style="font-size:0.84rem; color:var(--primary); font-weight:700;">
+                📅 ${formatDateBR(r._displayDate)} ${badgeHtml}
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="editRecord('${r.id}')">Editar</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="exportSingleRecordWord('${r.id}')">Word deste dia</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteRecord('${r.id}')">Excluir</button>
+              </div>
+            </div>
+            <div style="font-size:0.9rem; white-space:pre-wrap; line-height:1.5;">${safeContent}</div>
+          </div>
+        `;
+      }).join('') || `<div style="color:var(--muted); font-size:0.86rem; padding:12px 0;">${filterDate ? 'Nenhum prontuário encontrado para ' + formatDateBR(filterDate) + '.' : 'Nenhum registro clínico ainda.'}</div>`;
+    }
+
+    document.getElementById('rec-session-id').addEventListener('change', (e) => {
+      const opt = e.target.selectedOptions[0];
+      if (opt && opt.dataset.date) {
+        document.getElementById('rec-date').value = opt.dataset.date;
+      }
+    });
+
+    document.getElementById('rec-filter-date').addEventListener('change', () => {
+      if (selectedPatientId) renderPatientRecordsUI(selectedPatientId);
+    });
+
+    document.getElementById('btn-clear-rec-filter').addEventListener('click', () => {
+      document.getElementById('rec-filter-date').value = '';
+      if (selectedPatientId) renderPatientRecordsUI(selectedPatientId);
+    });
+
+    window.startRecordForSession = function (sessionId, date) {
+      document.getElementById('rec-edit-id').value = '';
+      document.getElementById('rec-form-title').textContent = 'Novo registro no prontuário';
+      document.getElementById('btn-save-record').textContent = 'Salvar Registro';
+      document.getElementById('btn-cancel-edit-record').style.display = 'none';
+      document.getElementById('rec-session-id').value = sessionId;
+      document.getElementById('rec-date').value = date;
+      document.getElementById('rec-content').focus();
+    };
+
+    window.editRecord = function (recordId) {
+      const r = records.find(x => String(x.id) === String(recordId));
+      if (!r) return;
+      document.getElementById('rec-edit-id').value = r.id;
+      document.getElementById('rec-form-title').textContent = 'Editando registro do prontuário';
+      document.getElementById('btn-save-record').textContent = 'Salvar Alterações';
+      document.getElementById('btn-cancel-edit-record').style.display = 'inline-flex';
+      document.getElementById('rec-session-id').value = r.session_id || '';
+      document.getElementById('rec-date').value = getRecordSessionDate(r);
+      document.getElementById('rec-content').value = r.content || '';
+      document.getElementById('rec-content').focus();
+    };
+
+    function resetRecordForm() {
+      document.getElementById('form-record').reset();
+      document.getElementById('rec-edit-id').value = '';
+      document.getElementById('rec-form-title').textContent = 'Novo registro no prontuário';
+      document.getElementById('btn-save-record').textContent = 'Salvar Registro';
+      document.getElementById('btn-cancel-edit-record').style.display = 'none';
+      document.getElementById('rec-date').value = todayStr();
+    }
+
+    document.getElementById('btn-cancel-edit-record').addEventListener('click', resetRecordForm);
+
+    window.deleteRecord = async function (recordId) {
+      if (!confirm('Tem certeza que deseja excluir este registro de prontuário?')) return;
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('psigestao_records').delete().eq('id', recordId);
+        if (error) {
+          showToast('Erro ao excluir prontuário: ' + error.message);
+          return;
+        }
+      }
+      records = records.filter(r => String(r.id) !== String(recordId));
+      if (String(document.getElementById('rec-edit-id').value) === String(recordId)) resetRecordForm();
+      selectPatient(selectedPatientId);
+      showToast('Registro excluído com sucesso.');
+    };
+
+    window.exportSingleRecordWord = function (recordId) {
+      const r = records.find(x => String(x.id) === String(recordId));
+      if (!r) return;
+      const p = patients.find(x => String(x.id) === String(r.patient_id));
+      if (!p) return;
+      const recDate = getRecordSessionDate(r);
+      const nowStr = new Date().toLocaleString('pt-BR');
+      const logoAbs = new URL('./logo-larissa.png', window.location.href).href;
+      const htmlDoc = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Prontuário ${formatDateBR(recDate)} - ${p.name}</title>
+      <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; color: #1b2a4a; line-height: 1.5; margin: 24px; }
+        .header { border-bottom: 3px solid #1b2a4a; padding-bottom: 12px; margin-bottom: 20px; display: flex; align-items: center; }
+        h1 { margin: 0; font-size: 19px; color: #1b2a4a; }
+        .meta { font-size: 11px; color: #5b6b84; }
+        .card { border: 1px solid #d6dce6; border-left: 4px solid #1b2a4a; padding: 14px; background: #f8fafd; margin-top: 16px; }
+      </style></head><body>
+        <div class="header">
+          <img src="${logoAbs}" width="52" height="52" style="margin-right:12px;" />
+          <div>
+            <h1>Laryssa Santos — Evolução de Sessão (${formatDateBR(recDate)})</h1>
+            <div class="meta">Paciente: ${p.name} • Documento confidencial (LGPD) • Emitido em ${nowStr}</div>
+          </div>
+        </div>
+        <div class="card">
+          <div>${(r.content || '').replace(/\n/g, '<br>')}</div>
+        </div>
+      </body></html>`;
+      const blob = new Blob(['\ufeff' + htmlDoc], { type: 'application/msword' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const safeName = (p.name || 'paciente').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      a.download = `prontuario-${safeName}-${recDate || todayStr()}.doc`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Word deste dia baixado!');
+    };
+
     document.getElementById('form-record').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!selectedPatientId) return;
+      const editId = document.getElementById('rec-edit-id').value;
+      const sessionId = document.getElementById('rec-session-id').value || null;
+      const recDate = document.getElementById('rec-date').value || todayStr();
+      const content = document.getElementById('rec-content').value.trim();
+      if (!content) return;
+
+      if (editId) {
+        const payload = { date: recDate, session_id: sessionId, content };
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from('psigestao_records').update(payload).eq('id', editId);
+          if (error) {
+            showToast('Erro ao atualizar prontuário no Supabase: ' + error.message);
+            return;
+          }
+        }
+        const idx = records.findIndex(r => String(r.id) === String(editId));
+        if (idx !== -1) records[idx] = { ...records[idx], ...payload };
+        resetRecordForm();
+        selectPatient(selectedPatientId);
+        showToast('Registro atualizado com sucesso!');
+        return;
+      }
+
       const newRec = {
         id: 'r' + Date.now(),
         patient_id: selectedPatientId,
-        date: todayStr(),
-        content: document.getElementById('rec-content').value.trim()
+        session_id: sessionId,
+        date: recDate,
+        content
       };
       if (supabaseClient) {
-        const { data, error } = await supabaseClient.from('psigestao_records').insert([newRec]).select().single();
+        const insertPayload = { patient_id: selectedPatientId, session_id: sessionId, date: recDate, content };
+        const { data, error } = await supabaseClient.from('psigestao_records').insert([insertPayload]).select().single();
         if (error) {
           showToast('Erro ao salvar prontuário no Supabase: ' + error.message);
           return;
@@ -1287,7 +1688,7 @@
         if (data?.id) newRec.id = data.id;
       }
       records.unshift(newRec);
-      e.target.reset();
+      resetRecordForm();
       selectPatient(selectedPatientId);
       showToast('Registro salvo no prontuário e no Supabase!');
     });
