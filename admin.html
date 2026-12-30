@@ -962,11 +962,8 @@
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
 
-    // Estado local (usa dados de exemplo enquanto as chaves não forem preenchidas)
-    let patients = [
-      { id: '1', name: 'Ana Clara Silva', email: 'ana@exemplo.com', phone: '(11) 98888-1111', birth: '1994-05-12', status: 'Ativo', notes: 'Ansiedade no trabalho.' },
-      { id: '2', name: 'Lucas Mendes', email: 'lucas@exemplo.com', phone: '(11) 97777-2222', birth: '1989-10-03', status: 'Ativo', notes: '' }
-    ];
+    // Estado carregado diretamente do Supabase (sem dados fictícios)
+    let patients = [];
 
     const todayStr = () => new Date().toISOString().slice(0, 10);
     const addDaysStr = (n) => {
@@ -975,17 +972,9 @@
       return d.toISOString().slice(0, 10);
     };
 
-    let sessions = [
-      { id: 's1', patient_id: '1', date: todayStr(), time: '14:00', status: 'Agendada', meet_link: 'https://meet.google.com/abc-defg-hij', price: 150, paid: false },
-      { id: 's2', patient_id: '2', date: addDaysStr(1), time: '10:00', status: 'Agendada', meet_link: '', price: 150, paid: true },
-      { id: 's3', patient_id: '1', date: addDaysStr(-7), time: '14:00', status: 'Realizada', meet_link: '', price: 150, paid: true }
-    ];
-    let records = [
-      { id: 'r1', patient_id: '1', date: addDaysStr(-7), content: 'Paciente relatou melhora na rotina de sono.' }
-    ];
-    let tasks = [
-      { id: 't1', patient_id: '1', title: 'Diário de pensamentos', due: addDaysStr(3), done: false }
-    ];
+    let sessions = [];
+    let records = [];
+    let tasks = [];
 
     let selectedPatientId = null;
     let currentFutureRange = 'today';
@@ -1518,7 +1507,7 @@
     });
 
     let selectedProfilePhotoFile = null;
-    let currentProfilePhotoUrl = 'larissa-foto.jpg';
+    let currentProfilePhotoUrl = 'larissa-foto.jpeg';
 
     document.getElementById('profile-photo-input').addEventListener('change', (e) => {
       const file = e.target.files[0];
@@ -1548,8 +1537,11 @@
         if (data.motivation) document.getElementById('pf-motivation').value = data.motivation;
         if (data.photo_url) {
           currentProfilePhotoUrl = data.photo_url;
-          document.getElementById('editor-avatar-img').src = data.photo_url;
-          document.getElementById('prev-avatar-img').src = data.photo_url;
+          const cacheBusted = data.photo_url.startsWith('http')
+            ? data.photo_url + (data.photo_url.includes('?') ? '&' : '?') + 't=' + Date.now()
+            : data.photo_url;
+          document.getElementById('editor-avatar-img').src = cacheBusted;
+          document.getElementById('prev-avatar-img').src = cacheBusted;
         }
         syncProfilePreview();
       } catch (err) {
@@ -1624,6 +1616,122 @@
       sessionStorage.clear();
       window.location.href = 'index.html';
     });
+
+
+    // Atualizar todos os dados do painel diretamente do Supabase
+    async function refreshAllAdminData() {
+      showToast('Atualizando dados do Supabase...');
+      await Promise.all([
+        loadProfileFromSupabase(),
+        loadPatientsFromSupabase()
+      ]);
+      renderFutureSessions();
+      renderHistorySessions();
+      renderFinance();
+      if (selectedPatientId && typeof selectPatient === 'function') {
+        selectPatient(selectedPatientId);
+      }
+      showToast('Dados atualizados com sucesso!');
+    }
+
+    // Enviar link de redefinição de senha para o paciente (sem nunca exibir senha no admin)
+    async function sendPasswordResetToPatient(email) {
+      if (!email) return showToast('E-mail do paciente não encontrado.');
+      if (!supabaseClient) return showToast('Supabase não configurado.');
+      const redirectTo = window.location.origin + window.location.pathname.replace('admin.html', 'paciente.html');
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) return showToast('Erro ao enviar link: ' + error.message);
+      showToast('Link de redefinição enviado para ' + email + '!');
+    }
+
+    // Exportar Prontuário + Anamnese + Histórico em Word (.doc) com visual institucional
+    function exportPatientWordReport(patientId) {
+      const p = patients.find(x => String(x.id) === String(patientId));
+      if (!p) return showToast('Selecione um paciente primeiro.');
+      const pSessions = sessions.filter(s => String(s.patient_id) === String(patientId));
+      const pRecords = records.filter(r => String(r.patient_id) === String(patientId));
+      const nowStr = new Date().toLocaleString('pt-BR');
+      const logoAbs = new URL('logo-larissa.png', window.location.href).href;
+
+      const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Prontuário - ${p.name}</title>
+      <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; color: #1b2a4a; line-height: 1.5; margin: 24px; }
+        .header { border-bottom: 3px solid #1b2a4a; padding-bottom: 12px; margin-bottom: 20px; display: flex; align-items: center; }
+        h1 { margin: 0; font-size: 20px; color: #1b2a4a; }
+        h2 { font-size: 14px; color: #1b2a4a; border-left: 4px solid #c5a059; padding-left: 8px; margin-top: 22px; text-transform: uppercase; letter-spacing: 0.5px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+        th, td { border: 1px solid #d6dce6; padding: 8px; text-align: left; vertical-align: top; }
+        th { background: #1b2a4a; color: #ffffff; }
+        .card { border: 1px solid #d6dce6; border-left: 4px solid #1b2a4a; padding: 10px 12px; margin-bottom: 10px; background: #f8fafd; }
+        .meta { font-size: 11px; color: #5b6b84; }
+      </style></head><body>
+        <div class="header">
+          <img src="${logoAbs}" width="52" height="52" style="margin-right:12px;" />
+          <div>
+            <h1>Larissa Santos — Prontuário e Histórico Clínico</h1>
+            <div class="meta">Documento confidencial protegido pela LGPD (Lei nº 13.709/2018) • Emitido em ${nowStr}</div>
+          </div>
+        </div>
+        <h2>Dados do Paciente e Anamnese</h2>
+        <table>
+          <tr><th>Nome</th><td>${p.name || '-'}</td><th>E-mail</th><td>${p.email || '-'}</td></tr>
+          <tr><th>Telefone</th><td>${p.phone || '-'}</td><th>Nascimento / Idade</th><td>${p.birth || p.birth_date || '-'} ${p.age ? '(' + p.age + ' anos)' : ''}</td></tr>
+          <tr><th>Status</th><td>${p.status || 'Ativo'}</td><th>Consentimento LGPD</th><td>${p.lgpd_aceito ? 'Aceito' : 'Pendente'}</td></tr>
+          <tr><th>Já fez terapia antes?</th><td>${p.terapia_anterior || '-'}</td><th>Uso de medicação</th><td>${p.usa_medicacao || '-'} ${p.quais_medicacoes ? '(' + p.quais_medicacoes + ')' : ''}</td></tr>
+          <tr><th colspan="4">Motivo da busca por atendimento</th></tr>
+          <tr><td colspan="4">${p.motivo_atendimento || p.notes || '-'}</td></tr>
+        </table>
+        <h2>Evoluções / Prontuários (${pRecords.length})</h2>
+        ${pRecords.length ? pRecords.map(r => `<div class="card"><div class="meta"><strong>Data:</strong> ${r.date || '-'}</div><div>${(r.content || '').replace(/\n/g, '<br>')}</div></div>`).join('') : '<p class="meta">Nenhum registro de prontuário cadastrado.</p>'}
+        <h2>Histórico e Próximas Consultas (${pSessions.length})</h2>
+        <table>
+          <thead><tr><th>Data</th><th>Hora</th><th>Status</th><th>Valor</th><th>Pagamento</th></tr></thead>
+          <tbody>
+            ${pSessions.length ? pSessions.map(s => `<tr><td>${s.date || '-'}</td><td>${s.time || '-'}</td><td>${s.status || '-'}</td><td>${formatBRL(s.price)}</td><td>${s.paid ? 'Pago' : 'Pendente'}</td></tr>`).join('') : '<tr><td colspan="5">Nenhuma consulta registrada.</td></tr>'}
+          </tbody>
+        </table>
+      </body></html>`;
+
+      const blob = new Blob(['\ufeff' + html], { type: 'application/msword' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const safeName = (p.name || 'paciente').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      a.download = `prontuario-${safeName}-${todayStr()}.doc`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Relatório Word baixado com sucesso!');
+    }
+
+    // Exportar Relatório Geral em Excel (.xls HTML estilizado com abas/seções organizadas)
+    function exportStyledExcelReport() {
+      const nowStr = new Date().toLocaleString('pt-BR');
+      const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8">
+      <style>
+        table { border-collapse: collapse; font-family: Arial, sans-serif; font-size: 12px; margin-bottom: 20px; }
+        th { background: #1b2a4a; color: #fff; font-weight: bold; border: 1px solid #d6dce6; padding: 6px; }
+        td { border: 1px solid #d6dce6; padding: 6px; }
+        .title { font-size: 16px; font-weight: bold; color: #1b2a4a; border: none; }
+      </style></head><body>
+        <table><tr><td colspan="6" class="title">PsiGestão — Larissa Santos | Relatório Geral (${nowStr})</td></tr></table>
+        <table>
+          <tr><th colspan="6">1. PACIENTES CADASTRADOS (${patients.length})</th></tr>
+          <tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Status</th><th>Terapia Anterior</th><th>Medicação</th></tr>
+          ${patients.map(p => `<tr><td>${p.name||'-'}</td><td>${p.email||'-'}</td><td>${p.phone||'-'}</td><td>${p.status||'Ativo'}</td><td>${p.terapia_anterior||'-'}</td><td>${p.usa_medicacao||'-'} ${p.quais_medicacoes||''}</td></tr>`).join('') || '<tr><td colspan="6">Sem pacientes</td></tr>'}
+        </table>
+        <table>
+          <tr><th colspan="5">2. CONSULTAS E FINANCEIRO (${sessions.length})</th></tr>
+          <tr><th>Paciente</th><th>Data</th><th>Hora</th><th>Status</th><th>Valor / Pagamento</th></tr>
+          ${sessions.map(s => `<tr><td>${getPatientName(s.patient_id)}</td><td>${s.date||'-'}</td><td>${s.time||'-'}</td><td>${s.status||'-'}</td><td>${formatBRL(s.price)} (${s.paid?'Pago':'Pendente'})</td></tr>`).join('') || '<tr><td colspan="5">Sem consultas</td></tr>'}
+        </table>
+      </body></html>`;
+      const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `relatorio-psigestao-${todayStr()}.xls`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Relatório Excel baixado com sucesso!');
+    }
 
     // Carrega pacientes reais do Supabase ao abrir o painel
     async function loadPatientsFromSupabase() {

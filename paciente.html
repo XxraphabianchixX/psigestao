@@ -15,7 +15,7 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand-lockup">
-          <div class="logo-mark sm"><span class="serif" style="font-size:19px;font-weight:700;">LS</span></div>
+          <img src="./logo-larissa.png" alt="Larissa Santos" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);background:#fff;" />
           <div><div class="brand-title">Portal do Paciente</div><span class="brand-sub">Acesso Exclusivo para Pacientes Cadastrados</span></div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -42,7 +42,7 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand-lockup">
-          <div class="logo-mark sm"><span class="serif" style="font-size:19px;font-weight:700;">LS</span></div>
+          <img src="./logo-larissa.png" alt="Larissa Santos" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);background:#fff;" />
           <div><div class="brand-title">Segurança da Conta</div><span class="brand-sub">Defina sua senha pessoal</span></div>
         </div>
       </div>
@@ -63,14 +63,77 @@
     </div>
   </div>
 
+
+  <div id="anamneseScreen" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-lockup">
+          <img src="./logo-larissa.png" alt="Larissa Santos" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);background:#fff;" />
+          <div><div class="brand-title">Cadastro Inicial</div><span class="brand-sub">Etapa 2 de 2 — Ficha de Anamnese</span></div>
+        </div>
+      </div>
+    </header>
+    <div class="auth-shell" style="max-width:680px;">
+      <div class="auth-card" style="max-width:100%;">
+        <span class="badge badge-navy" style="margin-bottom:8px;">Primeiro Acesso — Etapa 2 de 2</span>
+        <h2 style="font-size:26px;color:var(--navy);margin-bottom:6px;">Complete sua ficha cadastral</h2>
+        <p style="font-size:14px;color:var(--muted);margin-bottom:16px;">Antes de acessar suas sessões e atividades, preencha seus dados e o questionário inicial abaixo.</p>
+        <div id="anamAlert" class="alert hidden"></div>
+        <form onsubmit="handleAnamneseSave(event)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="form-group" style="grid-column:1/-1;"><label>Nome completo *</label><input id="anamName" type="text" required /></div>
+            <div class="form-group"><label>E-mail *</label><input id="anamEmail" type="email" required readonly style="background:#f4f6f9;cursor:not-allowed;" /></div>
+            <div class="form-group"><label>Telefone / WhatsApp *</label><input id="anamPhone" type="tel" placeholder="(11) 99999-9999" required /></div>
+            <div class="form-group"><label>Data de nascimento *</label><input id="anamBirth" type="date" required oninput="calcAnamAge('anamBirth','anamAge')" /></div>
+            <div class="form-group"><label>Idade (automática)</label><input id="anamAge" type="number" readonly style="background:#f4f6f9;" /></div>
+          </div>
+          <div class="form-group">
+            <label>Por que está buscando atendimento psicológico? *</label>
+            <textarea id="anamMotivo" rows="3" placeholder="Conte brevemente o que motivou sua busca..." required style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-family:inherit;"></textarea>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="form-group">
+              <label>Já fez terapia/atendimento antes? *</label>
+              <select id="anamTerapia" required style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-family:inherit;">
+                <option value="">Selecione...</option>
+                <option value="Não">Não</option>
+                <option value="Sim">Sim</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Faz uso de alguma medicação? *</label>
+              <select id="anamMed" required onchange="toggleAnamMedDetail()" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-family:inherit;">
+                <option value="">Selecione...</option>
+                <option value="Não">Não</option>
+                <option value="Sim">Sim</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group hidden" id="anamMedDetailWrap">
+            <label>Quais medicações você utiliza?</label>
+            <input id="anamMedDetail" type="text" placeholder="Informe nome/dosagem se souber" />
+          </div>
+          <div style="background:#f4f7fb;border:1px solid var(--border);border-radius:8px;padding:12px;margin:14px 0;">
+            <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:13px;color:var(--navy);line-height:1.45;">
+              <input id="anamLgpd" type="checkbox" required style="margin-top:3px;width:auto;" />
+              <span><strong>Consentimento LGPD:</strong> Autorizo o armazenamento seguro dos meus dados pessoais e de saúde exclusivamente para fins de acompanhamento psicológico, com sigilo profissional garantido pela Lei Geral de Proteção de Dados (Lei nº 13.709/2018).</span>
+            </label>
+          </div>
+          <button class="btn btn-navy btn-block" id="btnAnamSave" type="submit">Salvar Cadastro e Acessar Portal</button>
+        </form>
+        <button class="btn btn-outline btn-sm btn-block" style="margin-top:10px;" type="button" onclick="logout()">Sair</button>
+      </div>
+    </div>
+  </div>
+
   <div id="appScreen" class="app-shell hidden">
     <header class="mobile-bar">
-      <div class="brand-lockup"><div class="logo-mark sm"><span class="serif" style="font-size:18px;font-weight:700;">LS</span></div><div class="brand-title" style="font-size:18px;">Paciente</div></div>
+      <div class="brand-lockup"><img src="./logo-larissa.png" alt="Larissa Santos" style="width:36px;height:36px;border-radius:10px;object-fit:cover;border:1px solid var(--border);background:#fff;" /><div class="brand-title" style="font-size:18px;">Paciente</div></div>
       <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
     </header>
     <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
     <aside id="sidebar" class="sidebar">
-      <div class="brand-lockup"><div class="logo-mark sm"><span class="serif" style="font-size:18px;font-weight:700;">LS</span></div><div><div class="brand-title" style="font-size:18px;">Larissa Santos</div><span class="brand-sub">Portal do Paciente</span></div></div>
+      <div class="brand-lockup"><img src="./logo-larissa.png" alt="Larissa Santos" style="width:36px;height:36px;border-radius:10px;object-fit:cover;border:1px solid var(--border);background:#fff;" /><div><div class="brand-title" style="font-size:18px;">Larissa Santos</div><span class="brand-sub">Portal do Paciente</span></div></div>
       <div style="margin-top:12px;"><span class="sync-pill">Acesso Seguro</span></div>
       <nav id="navMenu" class="nav-list"></nav>
       <div class="user-box">
@@ -92,7 +155,7 @@
     let isRecoveryMode = false;
 
     function showEl(id) {
-      ['authScreen', 'forcePasswordScreen', 'appScreen'].forEach(k => {
+      ['authScreen', 'forcePasswordScreen', 'anamneseScreen', 'appScreen'].forEach(k => {
         document.getElementById(k).classList.toggle('hidden', k !== id);
       });
     }
@@ -149,11 +212,21 @@
       }
       currentUser = data;
 
-      if (data.must_change_password) {
-        document.getElementById('fpBadge').textContent = 'Primeiro Acesso';
+      if (data.must_change_password || data.senha_trocada === false) {
+        document.getElementById('fpBadge').textContent = 'Primeiro Acesso — Etapa 1 de 2';
         document.getElementById('fpTitle').textContent = 'Crie sua nova senha';
-        document.getElementById('fpDesc').textContent = 'Para sua segurança e privacidade, defina uma senha pessoal antes de acessar o portal. Somente você terá acesso a ela.';
+        document.getElementById('fpDesc').textContent = 'Para sua segurança e privacidade, defina uma senha pessoal antes de preencher sua ficha e acessar o portal. Somente você terá acesso a ela.';
         showEl('forcePasswordScreen');
+        return;
+      }
+
+      if (!data.anamnese_completa) {
+        document.getElementById('anamName').value = data.name || '';
+        document.getElementById('anamEmail').value = data.email || '';
+        document.getElementById('anamPhone').value = data.phone || '';
+        document.getElementById('anamBirth').value = data.birth || data.birth_date || '';
+        calcAnamAge('anamBirth', 'anamAge');
+        showEl('anamneseScreen');
         return;
       }
 
@@ -181,12 +254,64 @@
 
       const { data: userRes } = await sb.auth.getUser();
       if (userRes?.user) {
-        await sb.from('psigestao_users').update({ must_change_password: false }).eq('auth_user_id', userRes.user.id);
+        await sb.from('psigestao_users').update({ must_change_password: false, senha_trocada: true }).eq('auth_user_id', userRes.user.id);
         isRecoveryMode = false;
         showToast('Senha atualizada com sucesso!');
         btn.disabled = false; btn.textContent = 'Salvar senha e continuar';
         await loadProfileAndRoute(userRes.user);
       }
+    }
+
+
+    function calcAnamAge(birthId, ageId) {
+      const val = document.getElementById(birthId)?.value;
+      const ageEl = document.getElementById(ageId);
+      if (!ageEl) return;
+      if (!val) { ageEl.value = ''; return; }
+      const b = new Date(val + 'T00:00:00');
+      const now = new Date();
+      let age = now.getFullYear() - b.getFullYear();
+      const m = now.getMonth() - b.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < b.getDate())) age--;
+      ageEl.value = age >= 0 ? age : '';
+    }
+
+    function toggleAnamMedDetail() {
+      const v = document.getElementById('anamMed').value;
+      document.getElementById('anamMedDetailWrap').classList.toggle('hidden', v !== 'Sim');
+    }
+
+    async function handleAnamneseSave(e) {
+      e.preventDefault();
+      if (!document.getElementById('anamLgpd').checked) {
+        return showAlert('anamAlert', 'É necessário aceitar o Termo de Consentimento LGPD para continuar.', 'error');
+      }
+      const btn = document.getElementById('btnAnamSave');
+      btn.disabled = true; btn.textContent = 'Salvando cadastro...';
+      const usaMed = document.getElementById('anamMed').value;
+      const payload = {
+        name: document.getElementById('anamName').value.trim(),
+        phone: document.getElementById('anamPhone').value.trim(),
+        birth: document.getElementById('anamBirth').value,
+        age: Number(document.getElementById('anamAge').value) || null,
+        motivo_atendimento: document.getElementById('anamMotivo').value.trim(),
+        terapia_anterior: document.getElementById('anamTerapia').value,
+        usa_medicacao: usaMed,
+        quais_medicacoes: usaMed === 'Sim' ? document.getElementById('anamMedDetail').value.trim() : '',
+        lgpd_aceito: true,
+        lgpd_aceito_em: new Date().toISOString(),
+        anamnese_completa: true
+      };
+      const { error } = await sb.from('psigestao_users').update(payload).eq('id', currentUser.id);
+      btn.disabled = false; btn.textContent = 'Salvar Cadastro e Acessar Portal';
+      if (error) return showAlert('anamAlert', 'Erro ao salvar cadastro: ' + error.message, 'error');
+      Object.assign(currentUser, payload);
+      showToast('Cadastro concluído com sucesso! Bem-vindo(a).');
+      document.getElementById('userName').textContent = currentUser.name;
+      document.getElementById('userEmail').textContent = currentUser.email;
+      showEl('appScreen');
+      renderNav();
+      renderView();
     }
 
     async function handleProfilePasswordChange(e) {
@@ -243,7 +368,7 @@
       const [sRes, tRes, bRes] = await Promise.all([
         sb.from('psigestao_sessions').select('*').eq('patient_id', currentUser.id).order('date', { ascending: true }),
         sb.from('psigestao_tasks').select('*').eq('patient_id', currentUser.id),
-        sb.from('psigestao_brand').select('*').eq('id', 1).maybeSingle()
+        sb.from('psigestao_profile').select('*').eq('id', 1).maybeSingle()
       ]);
       const brand = bRes.data || {};
       const myS = sRes.data || [];
@@ -321,13 +446,13 @@
           <span class="eyebrow">Conheça sua psicóloga</span>
           <h2 style="font-size:32px;color:var(--navy);margin-bottom:18px;">Sobre Larissa Santos</h2>
           <div class="about-hero-card">
-            ${brand.photo_data_url
-              ? `<img class="about-avatar" src="${brand.photo_data_url}" alt="Larissa Santos" />`
+            ${(brand.photo_url || brand.photo_data_url)
+              ? `<img class="about-avatar" src="${(brand.photo_url || brand.photo_data_url)}" alt="Larissa Santos" />`
               : `<div class="about-avatar-placeholder serif">Ψ</div>`}
             <div>
               <span class="badge badge-navy" style="margin-bottom:10px;">Psicóloga Clínica</span>
               <h3 style="font-size:26px;color:var(--navy);margin-bottom:8px;">Larissa Santos</h3>
-              <p style="font-size:15px;color:var(--muted);line-height:1.75;white-space:pre-line;">${esc(brand.who || 'Informações profissionais disponíveis em breve.')}</p>
+              <p style="font-size:15px;color:var(--muted);line-height:1.75;white-space:pre-line;">${esc(brand.about || brand.who || 'Informações profissionais disponíveis em breve.')}</p>
             </div>
           </div>
           <div class="about-cards-grid">
@@ -337,11 +462,11 @@
             </div>
             <div class="about-info-card">
               <h4>Interesse &amp; Escolha</h4>
-              <p>${esc(brand.choice || 'Em breve.')}</p>
+              <p>${esc(brand.interest || brand.choice || 'Em breve.')}</p>
             </div>
             <div class="about-info-card" style="grid-column: 1 / -1;">
               <h4>Motivação &amp; Cuidado</h4>
-              <p>${esc(brand.vision || 'Em breve.')}</p>
+              <p>${esc(brand.motivation || brand.vision || 'Em breve.')}</p>
             </div>
           </div>`;
       } else {
