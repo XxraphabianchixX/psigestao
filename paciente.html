@@ -19,7 +19,7 @@
           <div><div class="brand-title">Portal do Paciente</div><span class="brand-sub">Acesso Exclusivo para Pacientes Cadastrados</span></div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
-          <a class="btn btn-outline btn-sm" href="./index.html">Sobre a Larissa</a>
+          <a class="btn btn-outline btn-sm" href="./index.html">Sobre Laryssa Santos</a>
         </div>
       </div>
     </header>
@@ -62,7 +62,6 @@
       </div>
     </div>
   </div>
-
 
   <div id="anamneseScreen" class="hidden">
     <header class="topbar">
@@ -206,7 +205,7 @@
         await sb.auth.signOut();
         return showAlert('authAlert', 'Cadastro não encontrado. Fale com a psicóloga Laryssa Santos.', 'error');
       }
-      if (data.active === false) {
+      if (data.active === false || String(data.status || '').toLowerCase() === 'inativo') {
         await sb.auth.signOut();
         return showAlert('authAlert', 'Seu acesso está inativo. Entre em contato com a psicóloga.', 'error');
       }
@@ -261,7 +260,6 @@
         await loadProfileAndRoute(userRes.user);
       }
     }
-
 
     function calcAnamAge(birthId, ageId) {
       const val = document.getElementById(birthId)?.value;
