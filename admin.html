@@ -1506,15 +1506,22 @@
       });
     });
 
-    let selectedProfilePhotoFile = null;
-    let currentProfilePhotoUrl = 'larissa-foto.jpeg';
+let selectedProfilePhotoFile = null;
+let currentProfilePhotoUrl = 'larissa-foto.jpeg';
 
-    document.getElementById('profile-photo-input').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      selectedProfilePhotoFile = file;
-      const reader = new FileReader();
-      reader.onload = () => {
+document.getElementById('profile-photo-input').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  selectedProfilePhotoFile = file;
+  const reader = new FileReader();
+  reader.onload = () => {
+    currentProfilePhotoUrl = reader.result;
+    document.getElementById('editor-avatar-img').src = currentProfilePhotoUrl;
+    syncProfilePreview();
+    document.getElementById('profile-save-status').textContent = 'Alterações não salvas';
+  };
+  reader.readAsDataURL(file);
+});
         document.getElementById('editor-avatar-img').src = reader.result;
         document.getElementById('prev-avatar-img').src = reader.result;
         document.getElementById('profile-save-status').textContent = 'Alterações não salvas';
