@@ -85,6 +85,21 @@
             <div class="form-group"><label>Telefone / WhatsApp *</label><input id="anamPhone" type="tel" placeholder="(11) 99999-9999" required /></div>
             <div class="form-group"><label>Data de nascimento *</label><input id="anamBirth" type="date" required oninput="calcAnamAge('anamBirth','anamAge')" /></div>
             <div class="form-group"><label>Idade (automática)</label><input id="anamAge" type="number" readonly style="background:#f4f6f9;" /></div>
+            <div class="form-group"><label>Profissão / Ocupação</label><input id="anamProfissao" type="text" placeholder="Ex.: Analista, Estudante, Autônomo(a)" /></div>
+            <div class="form-group">
+              <label>Estado civil</label>
+              <select id="anamEstadoCivil" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-family:inherit;">
+                <option value="">Selecione...</option>
+                <option value="Solteiro(a)">Solteiro(a)</option>
+                <option value="Casado(a)">Casado(a)</option>
+                <option value="União estável">União estável</option>
+                <option value="Divorciado(a)">Divorciado(a)</option>
+                <option value="Viúvo(a)">Viúvo(a)</option>
+                <option value="Prefiro não informar">Prefiro não informar</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Contato de emergência (nome) *</label><input id="anamEmergNome" type="text" placeholder="Nome de familiar ou pessoa próxima" required /></div>
+            <div class="form-group"><label>Contato de emergência (telefone) *</label><input id="anamEmergTel" type="tel" placeholder="(11) 99999-9999" required /></div>
           </div>
           <div class="form-group">
             <label>Por que está buscando atendimento psicológico? *</label>
@@ -225,6 +240,10 @@
         document.getElementById('anamPhone').value = data.phone || '';
         document.getElementById('anamBirth').value = data.birth || data.birth_date || '';
         calcAnamAge('anamBirth', 'anamAge');
+        document.getElementById('anamProfissao').value = data.profissao || '';
+        document.getElementById('anamEstadoCivil').value = data.estado_civil || '';
+        document.getElementById('anamEmergNome').value = data.contato_emergencia_nome || '';
+        document.getElementById('anamEmergTel').value = data.contato_emergencia_telefone || '';
         showEl('anamneseScreen');
         return;
       }
@@ -292,6 +311,10 @@
         phone: document.getElementById('anamPhone').value.trim(),
         birth: document.getElementById('anamBirth').value,
         age: Number(document.getElementById('anamAge').value) || null,
+        profissao: document.getElementById('anamProfissao').value.trim(),
+        estado_civil: document.getElementById('anamEstadoCivil').value,
+        contato_emergencia_nome: document.getElementById('anamEmergNome').value.trim(),
+        contato_emergencia_telefone: document.getElementById('anamEmergTel').value.trim(),
         motivo_atendimento: document.getElementById('anamMotivo').value.trim(),
         terapia_anterior: document.getElementById('anamTerapia').value,
         usa_medicacao: usaMed,
@@ -468,14 +491,47 @@
             </div>
           </div>`;
       } else {
+        const birthVal = currentUser.birth || currentUser.birth_date || '';
+        let idadeTxt = currentUser.age ? `${currentUser.age} anos` : '-';
+        if (!currentUser.age && birthVal) {
+          const b = new Date(birthVal + 'T00:00:00');
+          const now = new Date();
+          let calc = now.getFullYear() - b.getFullYear();
+          const m = now.getMonth() - b.getMonth();
+          if (m < 0 || (m === 0 && now.getDate() < b.getDate())) calc--;
+          if (calc >= 0) idadeTxt = `${calc} anos`;
+        }
+        const lgpdStatus = currentUser.lgpd_aceito
+          ? `<span class="badge badge-green">Aceito${currentUser.lgpd_aceito_em ? ' em ' + formatDT(currentUser.lgpd_aceito_em) : ''}</span>`
+          : `<span class="badge badge-yellow">Pendente</span>`;
+        const medTxt = currentUser.usa_medicacao === 'Sim'
+          ? `Sim${currentUser.quais_medicacoes ? ' — ' + esc(currentUser.quais_medicacoes) : ''}`
+          : esc(currentUser.usa_medicacao || '-');
+
         el.innerHTML = `
           <h2 style="font-size:30px;color:var(--navy);margin-bottom:14px;">Meu Perfil</h2>
           <div class="card">
             <h3>Dados Cadastrais</h3>
-            <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">Para atualizar nome, e-mail ou telefone, fale com a psicóloga Laryssa Santos.</p>
-            <p style="margin-bottom:6px;"><strong>Nome:</strong> ${esc(currentUser.name)}</p>
-            <p style="margin-bottom:6px;"><strong>E-mail:</strong> ${esc(currentUser.email)}</p>
-            <p><strong>Telefone:</strong> ${esc(currentUser.phone || '-')}</p>
+            <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">Para atualizar nome, e-mail, telefone ou dados da ficha, fale com a psicóloga Laryssa Santos.</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+              <p><strong>Nome:</strong> ${esc(currentUser.name)}</p>
+              <p><strong>E-mail:</strong> ${esc(currentUser.email)}</p>
+              <p><strong>Telefone:</strong> ${esc(currentUser.phone || '-')}</p>
+              <p><strong>Data de nascimento:</strong> ${birthVal ? formatDate(birthVal) : '-'}</p>
+              <p><strong>Idade:</strong> ${idadeTxt}</p>
+              <p><strong>Profissão / Ocupação:</strong> ${esc(currentUser.profissao || '-')}</p>
+              <p><strong>Estado civil:</strong> ${esc(currentUser.estado_civil || '-')}</p>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Ficha de Anamnese</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;">
+              <p><strong>Contato de emergência:</strong> ${esc(currentUser.contato_emergencia_nome || '-')}${currentUser.contato_emergencia_telefone ? ' (' + esc(currentUser.contato_emergencia_telefone) + ')' : ''}</p>
+              <p><strong>Já fez terapia antes?</strong> ${esc(currentUser.terapia_anterior || '-')}</p>
+              <p><strong>Faz uso de medicação?</strong> ${medTxt}</p>
+              <p style="grid-column:1/-1;"><strong>Motivo do atendimento:</strong><br /><span style="color:var(--muted);white-space:pre-line;">${esc(currentUser.motivo_atendimento || '-')}</span></p>
+              <p style="grid-column:1/-1;"><strong>Consentimento LGPD:</strong> ${lgpdStatus}</p>
+            </div>
           </div>
           <div class="card">
             <h3>Alterar minha senha</h3>
