@@ -781,8 +781,12 @@
             <div id="sub-atividades" class="sub-panel">
               <form id="form-task" style="margin-bottom:18px;">
                 <div class="form-grid">
-                  <div><label>Título da atividade</label><input type="text" id="task-title" required /></div>
-                  <div><label>Prazo</label><input type="date" id="task-due" /></div>
+                  <div><label for="task-title">Título da atividade *</label><input type="text" id="task-title" placeholder="Ex.: Diário de emoções" required /></div>
+                  <div><label for="task-due">Prazo</label><input type="date" id="task-due" /></div>
+                </div>
+                <div style="margin-bottom:12px;">
+                  <label for="task-description">Descrição / Orientações para o paciente</label>
+                  <textarea id="task-description" class="auto-grow" placeholder="Detalhe o que o paciente precisa fazer, como preencher ou o que observar..."></textarea>
                 </div>
                 <button type="submit" class="btn btn-primary btn-sm">Enviar Atividade</button>
               </form>
@@ -1318,15 +1322,21 @@
 
       // Atividades
       const pTasks = tasks.filter(t => t.patient_id === id);
-      document.getElementById('tasks-list').innerHTML = pTasks.map(t => `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:8px;">
-          <div>
-            <strong>${t.title}</strong>
-            <div style="font-size:0.78rem; color:var(--muted);">Prazo: ${formatDateBR(t.due)}</div>
+      document.getElementById('tasks-list').innerHTML = pTasks.map(t => {
+        const safeDesc = (t.description || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `
+        <div style="padding:12px 14px; border:1px solid var(--border); border-radius:8px; margin-bottom:10px; background:#fff;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+            <div style="flex:1; min-width:200px;">
+              <strong>${t.title}</strong>
+              <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Prazo: ${formatDateBR(t.due)}</div>
+              ${safeDesc ? `<div style="font-size:0.88rem; color:var(--text); margin-top:6px; white-space:pre-wrap; line-height:1.45;">${safeDesc}</div>` : ''}
+            </div>
+            <span class="badge ${t.done ? 'badge-ok' : 'badge-warn'}">${t.done ? 'Concluída' : 'Pendente'}</span>
           </div>
-          <span class="badge ${t.done ? 'badge-ok' : 'badge-warn'}">${t.done ? 'Concluída' : 'Pendente'}</span>
         </div>
-      `).join('') || '<div style="color:var(--muted); font-size:0.86rem;">Nenhuma atividade enviada.</div>';
+      `;
+      }).join('') || '<div style="color:var(--muted); font-size:0.86rem;">Nenhuma atividade enviada.</div>';
 
       // Financeiro individual
       document.getElementById('patient-finance-body').innerHTML = pSessions.map(s => `
@@ -1730,6 +1740,7 @@
         id: 't' + Date.now(),
         patient_id: selectedPatientId,
         title: document.getElementById('task-title').value.trim(),
+        description: (document.getElementById('task-description').value || '').trim(),
         due: document.getElementById('task-due').value,
         done: false
       };
