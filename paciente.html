@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Portal do Paciente — Larissa Santos</title>
+  <title>Portal do Paciente — Laryssa Santos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -15,7 +15,7 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand-lockup">
-          <img src="./logo-larissa.png" alt="Larissa Santos" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);background:#fff;" />
+          <img src="./logo-larissa.png" alt="Laryssa Santos" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);background:#fff;" />
           <div><div class="brand-title">Portal do Paciente</div><span class="brand-sub">Acesso Exclusivo para Pacientes Cadastrados</span></div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -27,7 +27,7 @@
     <div class="auth-shell">
       <div class="auth-card">
         <h2 style="font-size:28px;color:var(--navy);margin-bottom:6px;">Bem-vindo(a) ao seu espaço</h2>
-        <p style="font-size:14px;color:var(--muted);margin-bottom:16px;">Entre com o <strong>e-mail e senha</strong> fornecidos pela psicóloga Larissa Santos.</p>
+        <p style="font-size:14px;color:var(--muted);margin-bottom:16px;">Entre com o <strong>e-mail e senha</strong> fornecidos pela psicóloga Laryssa Santos.</p>
         <div id="authAlert" class="alert hidden"></div>
         <form onsubmit="handleLogin(event)">
           <div class="form-group"><label>E-mail cadastrado</label><input id="loginEmail" type="email" required /></div>
@@ -42,7 +42,7 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand-lockup">
-          <img src="./logo-larissa.png" alt="Larissa Santos" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);background:#fff;" />
+          <img src="./logo-larissa.png" alt="Laryssa Santos" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);background:#fff;" />
           <div><div class="brand-title">Segurança da Conta</div><span class="brand-sub">Defina sua senha pessoal</span></div>
         </div>
       </div>
@@ -68,7 +68,7 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand-lockup">
-          <img src="./logo-larissa.png" alt="Larissa Santos" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);background:#fff;" />
+          <img src="./logo-larissa.png" alt="Laryssa Santos" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);background:#fff;" />
           <div><div class="brand-title">Cadastro Inicial</div><span class="brand-sub">Etapa 2 de 2 — Ficha de Anamnese</span></div>
         </div>
       </div>
@@ -128,12 +128,12 @@
 
   <div id="appScreen" class="app-shell hidden">
     <header class="mobile-bar">
-      <div class="brand-lockup"><img src="./logo-larissa.png" alt="Larissa Santos" style="width:36px;height:36px;border-radius:10px;object-fit:cover;border:1px solid var(--border);background:#fff;" /><div class="brand-title" style="font-size:18px;">Paciente</div></div>
+      <div class="brand-lockup"><img src="./logo-larissa.png" alt="Laryssa Santos" style="width:36px;height:36px;border-radius:10px;object-fit:cover;border:1px solid var(--border);background:#fff;" /><div class="brand-title" style="font-size:18px;">Paciente</div></div>
       <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
     </header>
     <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
     <aside id="sidebar" class="sidebar">
-      <div class="brand-lockup"><img src="./logo-larissa.png" alt="Larissa Santos" style="width:36px;height:36px;border-radius:10px;object-fit:cover;border:1px solid var(--border);background:#fff;" /><div><div class="brand-title" style="font-size:18px;">Larissa Santos</div><span class="brand-sub">Portal do Paciente</span></div></div>
+      <div class="brand-lockup"><img src="./logo-larissa.png" alt="Laryssa Santos" style="width:36px;height:36px;border-radius:10px;object-fit:cover;border:1px solid var(--border);background:#fff;" /><div><div class="brand-title" style="font-size:18px;">Laryssa Santos</div><span class="brand-sub">Portal do Paciente</span></div></div>
       <div style="margin-top:12px;"><span class="sync-pill">Acesso Seguro</span></div>
       <nav id="navMenu" class="nav-list"></nav>
       <div class="user-box">
@@ -204,7 +204,7 @@
       }
       if (!data) {
         await sb.auth.signOut();
-        return showAlert('authAlert', 'Cadastro não encontrado. Fale com a psicóloga Larissa Santos.', 'error');
+        return showAlert('authAlert', 'Cadastro não encontrado. Fale com a psicóloga Laryssa Santos.', 'error');
       }
       if (data.active === false) {
         await sb.auth.signOut();
@@ -444,14 +444,14 @@
       } else if (currentView === 'about') {
         el.innerHTML = `
           <span class="eyebrow">Conheça sua psicóloga</span>
-          <h2 style="font-size:32px;color:var(--navy);margin-bottom:18px;">Sobre Larissa Santos</h2>
+          <h2 style="font-size:32px;color:var(--navy);margin-bottom:18px;">Sobre Laryssa Santos</h2>
           <div class="about-hero-card">
             ${(brand.photo_url || brand.photo_data_url)
-              ? `<img class="about-avatar" src="${(brand.photo_url || brand.photo_data_url)}" alt="Larissa Santos" />`
+              ? `<img class="about-avatar" src="${(brand.photo_url || brand.photo_data_url)}" alt="Laryssa Santos" />`
               : `<div class="about-avatar-placeholder serif">Ψ</div>`}
             <div>
               <span class="badge badge-navy" style="margin-bottom:10px;">Psicóloga Clínica</span>
-              <h3 style="font-size:26px;color:var(--navy);margin-bottom:8px;">Larissa Santos</h3>
+              <h3 style="font-size:26px;color:var(--navy);margin-bottom:8px;">Laryssa Santos</h3>
               <p style="font-size:15px;color:var(--muted);line-height:1.75;white-space:pre-line;">${esc(brand.about || brand.who || 'Informações profissionais disponíveis em breve.')}</p>
             </div>
           </div>
@@ -474,7 +474,7 @@
           <h2 style="font-size:30px;color:var(--navy);margin-bottom:14px;">Meu Perfil</h2>
           <div class="card">
             <h3>Dados Cadastrais</h3>
-            <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">Para atualizar nome, e-mail ou telefone, fale com a psicóloga Larissa Santos.</p>
+            <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">Para atualizar nome, e-mail ou telefone, fale com a psicóloga Laryssa Santos.</p>
             <p style="margin-bottom:6px;"><strong>Nome:</strong> ${esc(currentUser.name)}</p>
             <p style="margin-bottom:6px;"><strong>E-mail:</strong> ${esc(currentUser.email)}</p>
             <p><strong>Telefone:</strong> ${esc(currentUser.phone || '-')}</p>
