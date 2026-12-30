@@ -805,26 +805,82 @@
               </div>
             </div>
 
-            <!-- Editar Cadastro + Excluir Paciente -->
+            <!-- Editar Cadastro + Ficha de Anamnese + Excluir Paciente -->
             <div id="sub-editar" class="sub-panel">
               <form id="form-edit-patient">
+                <h3 style="margin-bottom:10px; font-size:0.98rem; color:var(--primary); border-bottom:1px solid var(--border); padding-bottom:6px;">Dados Pessoais</h3>
                 <div class="form-grid">
-                  <div><label>Nome completo</label><input type="text" id="edit-name" required /></div>
-                  <div><label>E-mail</label><input type="email" id="edit-email" required /></div>
-                  <div><label>Telefone</label><input type="text" id="edit-phone" /></div>
-                  <div><label>Data de nascimento</label><input type="date" id="edit-birth" /></div>
+                  <div><label for="edit-name">Nome completo</label><input type="text" id="edit-name" required /></div>
+                  <div><label for="edit-email">E-mail</label><input type="email" id="edit-email" required /></div>
+                  <div><label for="edit-phone">Telefone / WhatsApp</label><input type="text" id="edit-phone" /></div>
+                  <div><label for="edit-birth">Data de nascimento</label><input type="date" id="edit-birth" /></div>
+                  <div><label for="edit-age">Idade</label><input type="number" id="edit-age" min="0" max="130" /></div>
+                  <div><label for="edit-profissao">Profissão</label><input type="text" id="edit-profissao" /></div>
                   <div>
-                    <label>Status</label>
+                    <label for="edit-estado-civil">Estado civil</label>
+                    <select id="edit-estado-civil">
+                      <option value="">Não informado</option>
+                      <option value="Solteiro(a)">Solteiro(a)</option>
+                      <option value="Casado(a)">Casado(a)</option>
+                      <option value="União Estável">União Estável</option>
+                      <option value="Divorciado(a)">Divorciado(a)</option>
+                      <option value="Viúvo(a)">Viúvo(a)</option>
+                      <option value="Outro">Outro</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="edit-status">Status</label>
                     <select id="edit-status">
                       <option value="Ativo">Ativo</option>
                       <option value="Inativo">Inativo</option>
                     </select>
                   </div>
                 </div>
-                <div style="margin-bottom:16px;">
-                  <label>Observações</label>
+
+                <h3 style="margin:18px 0 10px; font-size:0.98rem; color:var(--primary); border-bottom:1px solid var(--border); padding-bottom:6px;">Contato de Emergência</h3>
+                <div class="form-grid">
+                  <div><label for="edit-emerg-nome">Nome do contato</label><input type="text" id="edit-emerg-nome" /></div>
+                  <div><label for="edit-emerg-tel">Telefone de emergência</label><input type="text" id="edit-emerg-tel" /></div>
+                </div>
+
+                <h3 style="margin:18px 0 10px; font-size:0.98rem; color:var(--primary); border-bottom:1px solid var(--border); padding-bottom:6px;">Ficha de Anamnese</h3>
+                <div style="margin-bottom:14px;">
+                  <label for="edit-motivo">Motivo do atendimento / Queixa principal</label>
+                  <textarea id="edit-motivo" class="auto-grow" placeholder="Descreva o motivo da busca por terapia..."></textarea>
+                </div>
+                <div class="form-grid">
+                  <div>
+                    <label for="edit-terapia-anterior">Já fez terapia antes?</label>
+                    <select id="edit-terapia-anterior">
+                      <option value="">Não informado</option>
+                      <option value="Sim">Sim</option>
+                      <option value="Não">Não</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="edit-usa-medicacao">Usa alguma medicação?</label>
+                    <select id="edit-usa-medicacao">
+                      <option value="">Não informado</option>
+                      <option value="Sim">Sim</option>
+                      <option value="Não">Não</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="margin-bottom:14px;">
+                  <label for="edit-quais-medicacoes">Quais medicações?</label>
+                  <textarea id="edit-quais-medicacoes" class="auto-grow" style="min-height:70px;" placeholder="Informe nomes/dosagens se aplicável..."></textarea>
+                </div>
+
+                <div style="margin-bottom:14px;">
+                  <label for="edit-notes">Observações adicionais</label>
                   <textarea id="edit-notes" class="auto-grow"></textarea>
                 </div>
+
+                <div style="background:#f9f7f3; border:1px solid var(--border); border-radius:8px; padding:10px 14px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:14px; font-size:0.84rem; color:var(--muted);">
+                  <div><strong>Anamnese completa:</strong> <span id="edit-anamnese-status">—</span></div>
+                  <div><strong>Termo LGPD:</strong> <span id="edit-lgpd-status">—</span></div>
+                </div>
+
                 <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
                   <button type="submit" class="btn btn-primary">Salvar Alterações</button>
                   <button type="button" class="btn btn-danger" id="btn-open-delete-modal">Excluir Paciente</button>
@@ -1281,13 +1337,33 @@
       badge.textContent = p.status || 'Ativo';
       badge.className = 'badge ' + (p.status === 'Inativo' ? 'badge-muted' : 'badge-ok');
 
-      // Form editar
+      // Form editar (Cadastro + Ficha de Anamnese)
       document.getElementById('edit-name').value = p.name || '';
       document.getElementById('edit-email').value = p.email || '';
       document.getElementById('edit-phone').value = p.phone || '';
       document.getElementById('edit-birth').value = p.birth || '';
+      document.getElementById('edit-age').value = p.age != null ? p.age : '';
+      document.getElementById('edit-profissao').value = p.profissao || '';
+      document.getElementById('edit-estado-civil').value = p.estado_civil || '';
       document.getElementById('edit-status').value = p.status || 'Ativo';
+      document.getElementById('edit-emerg-nome').value = p.contato_emergencia_nome || '';
+      document.getElementById('edit-emerg-tel').value = p.contato_emergencia_telefone || '';
+      document.getElementById('edit-motivo').value = p.motivo_atendimento || '';
+      document.getElementById('edit-terapia-anterior').value = p.terapia_anterior || '';
+      document.getElementById('edit-usa-medicacao').value = p.usa_medicacao || '';
+      document.getElementById('edit-quais-medicacoes').value = p.quais_medicacoes || '';
       document.getElementById('edit-notes').value = p.notes || '';
+      const anamEl = document.getElementById('edit-anamnese-status');
+      if (anamEl) anamEl.textContent = p.anamnese_completa ? 'Sim (preenchida)' : 'Pendente';
+      const lgpdEl = document.getElementById('edit-lgpd-status');
+      if (lgpdEl) {
+        if (p.lgpd_aceito) {
+          const dt = p.lgpd_aceito_em ? new Date(p.lgpd_aceito_em).toLocaleDateString('pt-BR') : '';
+          lgpdEl.textContent = dt ? `Aceito em ${dt}` : 'Aceito';
+        } else {
+          lgpdEl.textContent = 'Pendente';
+        }
+      }
 
       // KPIs individuais
       const pSessions = sessions.filter(s => s.patient_id === id);
@@ -1394,22 +1470,39 @@
       showToast(tempPassword ? 'Paciente cadastrado e login criado no Supabase Auth!' : 'Paciente cadastrado! Perfil aberto.');
     });
 
-    // Editar Paciente
+    // Editar Paciente (Cadastro + Ficha de Anamnese)
     document.getElementById('form-edit-patient').addEventListener('submit', async (e) => {
       e.preventDefault();
       const p = patients.find(x => x.id === selectedPatientId);
       if (!p) return;
-      p.name = document.getElementById('edit-name').value.trim();
-      p.email = document.getElementById('edit-email').value.trim();
-      p.phone = document.getElementById('edit-phone').value.trim();
-      p.birth = document.getElementById('edit-birth').value;
-      p.status = document.getElementById('edit-status').value;
-      p.notes = document.getElementById('edit-notes').value.trim();
+      const ageVal = document.getElementById('edit-age').value;
+      const updatePayload = {
+        name: document.getElementById('edit-name').value.trim(),
+        email: document.getElementById('edit-email').value.trim(),
+        phone: document.getElementById('edit-phone').value.trim(),
+        birth: document.getElementById('edit-birth').value,
+        age: ageVal !== '' ? parseInt(ageVal, 10) : null,
+        profissao: document.getElementById('edit-profissao').value.trim(),
+        estado_civil: document.getElementById('edit-estado-civil').value,
+        status: document.getElementById('edit-status').value,
+        contato_emergencia_nome: document.getElementById('edit-emerg-nome').value.trim(),
+        contato_emergencia_telefone: document.getElementById('edit-emerg-tel').value.trim(),
+        motivo_atendimento: document.getElementById('edit-motivo').value.trim(),
+        terapia_anterior: document.getElementById('edit-terapia-anterior').value,
+        usa_medicacao: document.getElementById('edit-usa-medicacao').value,
+        quais_medicacoes: document.getElementById('edit-quais-medicacoes').value.trim(),
+        notes: document.getElementById('edit-notes').value.trim()
+      };
       if (supabaseClient) {
-        await supabaseClient.from('psigestao_users').update(p).eq('id', p.id);
+        const { error } = await supabaseClient.from('psigestao_users').update(updatePayload).eq('id', p.id);
+        if (error) {
+          showToast('Erro ao atualizar cadastro no Supabase: ' + error.message);
+          return;
+        }
       }
+      Object.assign(p, updatePayload);
       selectPatient(p.id);
-      showToast('Cadastro atualizado!');
+      showToast('Cadastro e ficha de anamnese atualizados!');
     });
 
     // Excluir Paciente (Modal + Cascata)
